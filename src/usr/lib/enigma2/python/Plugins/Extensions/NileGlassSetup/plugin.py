@@ -117,6 +117,7 @@ cl_posters = {cl_posters}
 bitrate_memory = {bitrate_memory}
 bitrate_alert = {bitrate_alert}
 studio = {studio}
+line_alert = {line_alert}
 lcd = {lcd}
 lcd_prev = {lcd_prev}
 
@@ -162,6 +163,7 @@ look = {look}
 icons = {icons}
 ib_color = {ib_color}
 ib_hide = {ib_hide}
+wallpaper = {wallpaper}
 """
 
 
@@ -310,6 +312,14 @@ class NileGlassSetup(Setup):
 		self.sib = NoSave(ConfigSelection(default=style.get("sib", "cinema"), choices=[
 			("cinema", T("Cinema (posters row)", "سينما (صف بوسترات)")), ("classic", T("Classic (programme list)", "كلاسيك (قائمة برامج)"))]))
 		self.menuBackdrop = NoSave(ConfigYesNo(default=bool(style.get("menu_backdrop", True))))
+		try:
+			from Components.Renderer.NGWallpaper import pictures
+			walls = [(n, n.rsplit(".", 1)[0].replace("_", " ")) for n, p in pictures()]
+		except Exception:
+			walls = []
+		wall = style.get("wallpaper", "") or ""
+		wallChoices = [("", T("None", "بدون")), ("daily", T("A different one every day", "تتغير كل يوم"))] + walls
+		self.wallpaper = NoSave(ConfigSelection(default=wall if wall in [k for k, v in wallChoices] else "", choices=wallChoices))
 		self.lite = NoSave(ConfigYesNo(default=bool(style.get("lite", False))))
 		self.okUpcoming = NoSave(ConfigYesNo(default=bool(style.get("ok_upcoming", True))))
 		self.opaque = NoSave(ConfigYesNo(default=bool(style.get("opaque_screens", False))))
@@ -379,6 +389,7 @@ class NileGlassSetup(Setup):
 		self.brMemory = NoSave(ConfigYesNo(default=confBool("extras", "bitrate_memory", True)))
 		self.brAlert = NoSave(ConfigYesNo(default=confBool("extras", "bitrate_alert", True)))
 		self.studio = NoSave(ConfigYesNo(default=confBool("extras", "studio", False)))
+		self.lineAlert = NoSave(ConfigYesNo(default=confBool("extras", "line_alert", True)))
 		self.lcdOld = confBool("extras", "lcd", False)
 		self.lcd = NoSave(ConfigYesNo(default=self.lcdOld))
 		# front display: layout, sizes and colours (written into its display skin on save)
@@ -475,6 +486,7 @@ class NileGlassSetup(Setup):
 			(i + T("Second infobar", "شكل الإنفوبار الثاني"), self.sib, ""),
 			(i + T("Menus and settings", "شكل القوائم والإعدادات"), self.menus, T("Panel over the picture: the menus and all settings screens open as a panel in the middle and the channel keeps playing full size around it. Full screen: the menu fills the screen with the channel in a small window.", "لوحة فوق القناة: القوائم وكل شاشات الإعدادات بتفتح كلوحة في النص والقناة شغالة بحجمها الكامل حواليها. شاشة كاملة: القائمة بتملا الشاشة والقناة في شاشة صغيرة.")),
 			(i + T("Event picture behind menus", "صورة البرنامج ورا القوائم"), self.menuBackdrop, T("The backdrop of the running programme behind the main menu and settings.", "خلفية البرنامج الشغال ورا القائمة الرئيسية والإعدادات.")),
+			(i + T("Wallpaper behind menus", "خلفية القوائم"), self.wallpaper, T("Shown behind the menus when there is no event picture (or always, with the event picture off). Your own pictures: put JPG/PNG files in /etc/enigma2/NileGlass_FHD/wallpapers or /media/hdd/NileGlass/wallpapers.", "بتظهر ورا القوائم لما مفيش صورة للبرنامج (أو على طول لو صورة البرنامج مقفولة). صورك إنت: حط ملفات JPG أو PNG في /etc/enigma2/NileGlass_FHD/wallpapers أو /media/hdd/NileGlass/wallpapers.")),
 			(i + T("Infobar", "شكل الإنفوبار"), self.infobar, T("Full shows signal and service details, compact only the programmes.", "الكامل يعرض الإشارة وتفاصيل القناة، والمختصر البرامج فقط.")),
 			(i + T("Choose the infobar elements", "اختيار عناصر الإنفوبار"), self.ibCustom, T("Hide what you do not need from the infobar and the second infobar (weather, signal, encryption, bitrate...). Shown after a GUI restart.", "اخفي اللي مش محتاجه من الإنفوبار والإنفوبار الثاني (الطقس، الإشارة، التشفير، معدل البت...). بيظهر بعد إعادة تشغيل الواجهة.")),
 		] + ([(i + "   " + T(e.title(), (getattr(Style, "IB_ELEMENT_NAMES_AR", {}) or {}).get(e, e)), c, T("Yes: shown, No: hidden.", "نعم: ظاهر، لأ: مخفي.")) for e, c in self.ibElems] if self.ibCustom.value else []) + [
@@ -546,6 +558,7 @@ class NileGlassSetup(Setup):
 			(i + T("Posters in the channel list", "البوسترات في قائمة القنوات"), self.clPosters, T("Posters of the running and next programmes in the channel list. Off: faster browsing of the channels.", "بوسترات البرنامج الحالي والقادم في قائمة القنوات. لو قفلتها التنقل بين القنوات أسرع.")),
 			(i + T("Remember each channel's bitrate", "حفظ معدل البت لكل قناة"), self.brMemory, T("Each channel's average is kept, to show 'lower than usual', a better copy on another satellite and the ranking (yellow in the bitrate screen).", "متوسط كل قناة بيتحفظ عشان يقولك 'أقل من المعتاد' ونسخة أعلى جودة على قمر تاني وترتيب القنوات (الأصفر في شاشة معدل البت).")),
 			(i + T("Skin Studio (from a phone)", "استوديو السكين (من الموبايل)"), self.studio, studioHelp()),
+			(i + T("Note when an emu line goes down", "تنبيه لما سطر الإيمو يقع"), self.lineAlert, T("Once a minute the running emu is asked how its lines are (its web interface must be on). A line that worked and is down 3 minutes in a row: a short note and an entry in the notices. Nothing else is done.", "كل دقيقة السكين بيسأل الإيمو الشغال عن حالة السطور (لازم واجهة الويب بتاعته تكون شغالة). سطر كان شغال ووقع 3 دقايق ورا بعض: رسالة صغيرة وإشعار. مفيش أي تصرف تاني.")),
 			(i + T("Note when the picture data stops", "تنبيه لما بيانات الصورة تقف"), self.brAlert, T("Live TV only: a short note when a channel that had a picture sends no video data for 8 seconds. Nothing else is done.", "للبث المباشر بس: رسالة صغيرة لو قناة كانت شغالة وقفت بيانات الصورة 8 ثواني. مفيش أي تصرف تاني.")),
 		]
 		if hasLcd():
@@ -687,6 +700,7 @@ class NileGlassSetup(Setup):
 			"sib": self.sib.value,
 			"menus": self.menus.value,
 			"menu_backdrop": 1 if self.menuBackdrop.value else 0,
+			"wallpaper": self.wallpaper.value,
 			"opaque_screens": 1 if self.opaque.value else 0,
 			"text_finish": self.finish.value,
 			"ok_upcoming": 1 if self.okUpcoming.value else 0,
@@ -705,6 +719,7 @@ class NileGlassSetup(Setup):
 			"bitrate_memory": 1 if self.brMemory.value else 0,
 			"bitrate_alert": 1 if self.brAlert.value else 0,
 			"studio": 1 if self.studio.value else 0,
+			"line_alert": 1 if self.lineAlert.value else 0,
 			"lcd": 1 if self.lcd.value else 0,
 			"lcd_prev": self.lcdPrev(),
 		}
@@ -1342,6 +1357,14 @@ def sessionstart(reason, session=None, **kwargs):
 				except Exception as err:
 					print("[NileGlass] switch interval:", err)
 				try:
+					from Components import NileGlassNotices
+					NileGlassNotices.start(session)
+					if confBool("extras", "line_alert", True):
+						from .camcenter import lineWatch
+						lineWatch.start()
+				except Exception as err:
+					print("[NileGlass] notices:", err)
+				try:
 					from .studio import start as studioStart
 					studioStart(session)
 				except Exception as err:
@@ -1484,6 +1507,14 @@ def openSearchAll(session, **kwargs):
 		print("[NileGlass] search:", err)
 
 
+def openNotices(session, **kwargs):
+	try:
+		from .home import NileGlassNotices
+		session.open(NileGlassNotices)
+	except Exception as err:
+		print("[NileGlass] notices:", err)
+
+
 def openCamCenter(session, **kwargs):
 	try:
 		from .camcenter import NileGlassCamCenter
@@ -1517,6 +1548,7 @@ def Plugins(**kwargs):
 		PluginDescriptor(name=T("Home (NileGlass)", "الرئيسية (NileGlass)"), description=T("What you usually watch now, continue watching, tonight, your plugins", "اللي بتتفرج عليه عادة دلوقتي، كمّل اللي كنت بتشوفه، الليلة، إضافاتك"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="home.png", fnc=openHome),
 		PluginDescriptor(name=T("Home (NileGlass)", "الرئيسية (NileGlass)"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openHome),
 		PluginDescriptor(name=T("Search everything", "بحث في كل حاجة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openSearchAll),
+		PluginDescriptor(name=T("Notices", "الإشعارات"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openNotices),
 		PluginDescriptor(name=T("Emu center", "مركز الإيمو"), description=T("OSCam / NCam: readers, live status, log, CCcam.cfg import", "OSCam و NCam: السطور، الحالة المباشرة، السجل، تحويل CCcam.cfg"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="emu.png", fnc=openCamCenter),
 		PluginDescriptor(name=T("Emu center", "مركز الإيمو"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openCamCenter),
 		PluginDescriptor(name=T("Emu readers / lines", "سطور وريدرات الإيمو"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openReaders),

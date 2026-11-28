@@ -1,12 +1,12 @@
 {
-  "version": "3.5.2",
-  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.2_all.ipk",
-  "sha256": "b510fdf083ecd7d15923f94f3aa36ca97ef261f1b00aef211da9b11e38cd57b1",
-  "notes_ar": "تصليح كراش: إعداد الأزرار (Button setup) - لما تختار وظيفة للزرار وتحفظ بالأخضر الجهاز كان بيقف (eFatal unbindAction)",
-  "notes_en": "Fix: the receiver stopped when saving with green in Button setup (eFatal unbindAction)",
+  "version": "3.6.0",
+  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.6.0_all.ipk",
+  "sha256": "5936177ba6da813d49891892485f342e3345736b237ab4480711ef5c25dfc7ec",
+  "notes_ar": "حالة الإضافات في الإنفوبار والرئيسية (أي إضافة تكتب ملف صغير في /tmp/NileGlass/status) - شاشة الإشعارات (من الرئيسية أو الأزرق) - تنبيه لما سطر الإيمو يقع 3 دقايق ولما يرجع - اسم السطر اللي فاتح القناة في الإنفوبار - خلفيات للقوائم (3 جاهزين، أو صورك، أو تتغير كل يوم)",
+  "notes_en": "Plugin status badges, notices screen, emu line-down notes, the line in the infobar, menu wallpapers",
   "previous": {
-    "version": "3.5.1",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.1_all.ipk",
-    "sha256": "bb765c425740bb09d2f22346cc9f6fb5b8ed7622b298c8c75f6672bc1229d4a6"
+    "version": "3.5.2",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.2_all.ipk",
+    "sha256": "b510fdf083ecd7d15923f94f3aa36ca97ef261f1b00aef211da9b11e38cd57b1"
   }
 }

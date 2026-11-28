@@ -194,13 +194,13 @@ DEFAULTS = {"accent": "blue", "transparency": "20", "font": "ubuntu", "font_size
 	"channels": "posters", "sib": "cinema", "menu_backdrop": "1", "opaque_screens": "0", "text_finish": "normal", "ok_upcoming": "1", "lite": "0",
 	"icons": "classic", "ib_color": "graphite", "menus": "popup", "square_corners": "0", "look": "classic",
 	"title_font": "same", "list_size": "100", "epg_size": "100", "desc_size": "100", "card_size": "100", "season": "0",
-	"ib_hide": ""}
+	"ib_hide": "", "wallpaper": ""}
 
 # infobar elements that can be hidden (style ib_hide = comma list); shown by default
-IB_ELEMENTS = ("weather", "date", "poster", "next", "flags", "signal", "ecm", "codec", "bitrate", "subs", "storage")
+IB_ELEMENTS = ("weather", "date", "poster", "next", "flags", "signal", "ecm", "codec", "bitrate", "subs", "storage", "status")
 IB_ELEMENT_NAMES_AR = {"weather": "الطقس", "date": "التاريخ (والهجري)", "poster": "البوستر والتقييم", "next": "البرنامج اللي بعده",
 	"flags": "علامات القناة (HD، ترجمة، دولبي...)", "signal": "الإشارة (SNR / AGC / BER)", "ecm": "التشفير والإيمو", "codec": "الدقة والكوديك",
-	"bitrate": "معدل البت", "subs": "علامة الترجمة", "storage": "تحذير المساحة"}
+	"bitrate": "معدل البت", "subs": "علامة الترجمة", "storage": "تحذير المساحة", "status": "حالة الإضافات"}
 AREA_SIZES = (80, 90, 100, 110, 120, 130)
 AREA_KEYS = ("list_size", "epg_size", "desc_size", "card_size")
 TEXT_FINISHES = ("normal", "glossy", "matte")
@@ -486,6 +486,18 @@ def _layoutElements(style, skinDir):
 	return out
 
 
+def _addWallpaper(scr):
+	"""a wallpaper under the event picture of the menus (it shows when there is no
+	event picture, or always when the event picture is switched off)"""
+	for parent in list(scr.iter()):
+		for i, el in enumerate(list(parent)):
+			if el.tag == "widget" and el.get("render") == "NGPoster" and el.get("kind") == "backdrop" and el.get("size") == "1920,1080":
+				w = ET.Element("widget", {"source": "Title", "render": "NGWallpaper", "position": "0,0", "size": "1920,1080", "zPosition": "-21"})
+				parent.insert(i, w)
+				return True
+	return False
+
+
 def _dropMenuBackdrops(scr):
 	"""Remove the full-screen event backdrop (option 'menu_backdrop' off)."""
 	changed = False
@@ -612,6 +624,8 @@ def _ibMatch(el, element):
 		return "NGBitrate" in types
 	if element == "subs":
 		return "NGSubs" in types
+	if element == "status":
+		return "NGStatus" in types
 	if element == "storage":
 		return any(t == "NGSysInfo" and a == "StorageWarn" for t, a in convs)
 	return False
@@ -680,6 +694,8 @@ def _transformedScreens(style, skinDir, language=None):
 		changed = _scaleAreas(scr, style) or changed
 		if name in INFOBAR_SCREENS and style.get("ib_hide"):
 			changed = _hideElements(scr, style["ib_hide"].split(",")) or changed
+		if style.get("wallpaper") and not lite:
+			changed = _addWallpaper(scr) or changed
 		if lite or not style.get("menu_backdrop", True):
 			changed = _dropMenuBackdrops(scr) or changed
 		if outlined:

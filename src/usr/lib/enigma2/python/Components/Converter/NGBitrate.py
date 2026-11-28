@@ -299,13 +299,18 @@ class _Engine:
 		except Exception:
 			pass
 		self.warned = True
+		body = "ممكن الإشارة ضعفت، أو التشفير وقف، أو القناة نفسها وقفت البث."
+		title = "مفيش بيانات صورة من %s من %d ثواني" % (self.name or "القناة", int(now - self.lastVideo))
 		try:
-			from Tools import Notifications
-			from Screens.MessageBox import MessageBox
-			Notifications.AddPopup("مفيش بيانات صورة من القناة من %d ثواني.\nممكن الإشارة ضعفت، أو التشفير وقف، أو القناة نفسها وقفت البث." % int(now - self.lastVideo),
-				MessageBox.TYPE_WARNING, 8, "NGBitrateZero")
-		except Exception as err:
-			print("[NGBitrate] note:", err)
+			from Components import NileGlassNotices as N
+			N.add("معدل البت", title, body, "warn", True, "zero:%s:%d" % (self.sref, int(time.time())))
+		except Exception:
+			try:
+				from Tools import Notifications
+				from Screens.MessageBox import MessageBox
+				Notifications.AddPopup(title + "\n" + body, MessageBox.TYPE_WARNING, 8, "NGBitrateZero")
+			except Exception as err:
+				print("[NGBitrate] note:", err)
 
 	def notify(self):
 		for user in self.users[:]:

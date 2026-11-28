@@ -197,6 +197,14 @@ class NileGlassHome(_Sections):
 	def build(self):
 		from Components import NileGlassWatch as W
 		rows = [("بحث في كل حاجة", "قنوات، برامج الدليل، تسجيلات، إضافات", "", ("search", None))]
+		try:
+			from Components import NileGlassNotices as N
+			n, last = N.unread(), (N.load() or [None])[-1]
+			if last:
+				rows.append(("الإشعارات" + ("  (%d جديد)" % n if n else ""), "%s  ·  %s" % (time.strftime("%H:%M", time.localtime(last["time"])), last["title"]), "", ("notices", None)))
+			busy = [d for d in N.statuses() if d["_fresh"] and d.get("text")]
+		except Exception:
+			busy = []
 		shown = set()
 		usual = [k for k in W.usualNow() if W.refOf(k)]
 		if usual:
@@ -241,6 +249,10 @@ class NileGlassHome(_Sections):
 					rows.append((p.name, "فتحتها %d مرة" % use[keyOf(p)][0], "", ("plugin", p)))
 		except Exception as err:
 			print("[NileGlass] home plugins:", err)
+		if busy:
+			rows.append(header("حالة الإضافات"))
+			for d in busy[:6]:
+				rows.append((d.get("name") or "?", d.get("text"), "", ("none", None)))
 		if len(rows) == 1:
 			rows.append(("لسه بيتعلم", "الشاشة دي بتتملى لوحدها كل ما تتفرج: القنوات بتاعتك، التسجيلات، والإضافات", "", ("none", None)))
 		self.setRows(rows)
@@ -263,6 +275,8 @@ class NileGlassHome(_Sections):
 			play(self.session, arg)
 		elif what == "plugin":
 			openPlugin(self.session, arg)
+		elif what == "notices":
+			self.session.openWithCallback(lambda *x: self.build(), NileGlassNotices)
 
 	def search(self):
 		openSearch(self.session)
@@ -412,3 +426,46 @@ class NileGlassSearch(_Sections):
 			addTimerFromEvent(self.session, lambda t: self.session.open(MessageBox, "اتضاف التسجيل:\n%s" % t.name, MessageBox.TYPE_INFO, timeout=4), ev, ServiceReference(ref))
 		except Exception as err:
 			self.session.open(MessageBox, "تعذّر إضافة التسجيل:\n%s" % err, MessageBox.TYPE_ERROR, timeout=8)
+
+
+# ---------------------------------------------------------------- notices
+class NileGlassNotices(Screen):
+	"""the notes of the skin and of the plugins, newest first; opening marks them read"""
+
+	def __init__(self, session):
+		Screen.__init__(self, session)
+		self.skinName = "NileGlassNotices"
+		self.setTitle("الإشعارات")
+		self["list"] = List([])
+		self["info"] = Label("")
+		self["key_red"] = StaticText("مسح الكل")
+		self["key_green"] = StaticText("")
+		self["key_yellow"] = StaticText("")
+		self["key_blue"] = StaticText("")
+		self["actions"] = ActionMap(["OkCancelActions", "ColorActions", "DirectionActions"], {
+			"ok": self.close, "cancel": self.close, "red": self.askClear,
+			"up": lambda: self["list"].up(), "down": lambda: self["list"].down(),
+			"left": lambda: self["list"].pageUp(), "right": lambda: self["list"].pageDown(),
+		}, -1)
+		self.onLayoutFinish.append(self.fill)
+
+	def fill(self):
+		from Components import NileGlassNotices as N
+		lst = list(reversed(N.load()))
+		rows = []
+		for n in lst:
+			mark = "" if n.get("read") else "جديد  ·  "
+			sub = "%s%s  ·  %s%s" % (mark, time.strftime("%d/%m %H:%M", time.localtime(n.get("time", 0))), n.get("source") or "", ("  ·  " + n["body"]) if n.get("body") else "")
+			rows.append((n.get("title") or "", sub, "", ("n", None)))
+		self["list"].setList(rows)
+		self["info"].setText("%d إشعار" % len(rows) if rows else "مفيش إشعارات")
+		N.markRead()
+
+	def askClear(self):
+		self.session.openWithCallback(self.clearAll, MessageBox, "مسح كل الإشعارات؟", MessageBox.TYPE_YESNO, default=False)
+
+	def clearAll(self, yes):
+		if yes:
+			from Components import NileGlassNotices as N
+			N.clear()
+			self.fill()

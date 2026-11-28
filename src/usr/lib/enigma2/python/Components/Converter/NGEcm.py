@@ -18,6 +18,7 @@
 #   Cam      name of the running softcam (from the image's settings)
 #   Reader / From / Pid / Prov / Chid   those lines of ecm.info (reader name, server address, ECM PID ...)
 #   Caids    every encryption system the channel is sent with ("Conax · Nagra · Viaccess")
+#   Brief    the system and the line that opened it ("NDS  ·  Server-1") - the infobar
 #
 # /tmp is a RAM disk, so reading the small file once a second costs nothing;
 # it is only parsed again when it changed.
@@ -98,7 +99,7 @@ def currentCam():
 
 
 class NGEcm(Poll, Converter):
-	TYPES = ("state", "caid", "source", "protocol", "hops", "time", "line", "raw", "cam", "reader", "from", "pid", "prov", "chid", "caids")
+	TYPES = ("state", "caid", "source", "protocol", "hops", "time", "line", "raw", "cam", "reader", "from", "pid", "prov", "chid", "caids", "brief")
 
 	def __init__(self, type):
 		Converter.__init__(self, type)
@@ -165,6 +166,10 @@ class NGEcm(Poll, Converter):
 			return self._time(ecm)
 		if self.type == "reader":
 			return ecm.get("reader") or ecm.get("source") or ecm.get("using") or ""
+		if self.type == "brief":          # the infobar: system and the line that opened it
+			system = self._caid(ecm).split("  ", 1)[-1]
+			who = ecm.get("reader") or ecm.get("from") or ecm.get("source") or ecm.get("using") or ""
+			return "  ·  ".join(x for x in (system, who.replace("(", " (").strip()) if x)
 		if self.type == "from":
 			return ecm.get("from") or ecm.get("address") or ""
 		if self.type in ("pid", "prov", "chid"):

@@ -574,3 +574,68 @@ class NileGlassCamCenter(Screen):
 			self.session.openWithCallback(lambda *x: self.build(), NileGlassCamBar)
 		except Exception as err:
 			self.session.open(MessageBox, str(err), MessageBox.TYPE_ERROR, timeout=8)
+
+
+# ---------------------------------------------------------------- a line that went down
+class LineWatch:
+	"""once a minute, in a thread: the lines of the running emu (its own api).
+	A line that worked in this session and is down 3 checks in a row -> one
+	notice (and a short popup); when it comes back -> one more.  Nothing else
+	is done.  Readers that never worked (no card in the slot ...) are ignored."""
+	EVERY = 60000
+	DOWN_AFTER = 3
+
+	def __init__(self):
+		self.ok = set()
+		self.bad = {}
+		self.told = set()
+		self.timer = None
+		self.busy = False
+
+	def start(self):
+		from enigma import eTimer
+		self.timer = eTimer()
+		self.timer.callback.append(self.tick)
+		self.timer.start(self.EVERY, False)
+
+	def tick(self):
+		if self.busy:
+			return
+		self.busy = True
+
+		def work():
+			name, cdir = runningEmu()
+			if not name:
+				return None
+			root = webif(name, cdir, "part=status", 4)
+			return statusRows(root, True) if root is not None else None
+		background(work, self.got, "NileGlass-linewatch")
+
+	def got(self, rows, now=None):
+		self.busy = False
+		if not rows:
+			return
+		popup = True
+		try:
+			from Components.NileGlassCore import confBool
+			popup = confBool("extras", "line_popup", True)
+		except Exception:
+			pass
+		from Components import NileGlassNotices as N
+		for r in rows:
+			name, state, color = r[0], r[6], r[7]
+			if color == GREEN:
+				self.ok.add(name)
+				self.bad.pop(name, None)
+				if name in self.told:
+					self.told.discard(name)
+					N.add("الإيمو", "السطر %s رجع يشتغل" % name, "", "ok", False, "line-up:%s:%d" % (name, int(now or time.time())))
+			elif color == RED and name in self.ok:
+				self.bad[name] = self.bad.get(name, 0) + 1
+				if self.bad[name] == self.DOWN_AFTER and name not in self.told:
+					self.told.add(name)
+					N.add("الإيمو", "السطر %s واقع من %d دقايق" % (name, self.DOWN_AFTER), "الحالة: %s" % state, "warn", popup,
+						"line-down:%s:%d" % (name, int(now or time.time())))
+
+
+lineWatch = LineWatch()

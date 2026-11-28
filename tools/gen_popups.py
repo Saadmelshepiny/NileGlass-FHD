@@ -543,6 +543,7 @@ screens.append(full("NileGlassHome", _hm))
 _se = [lab("info", 80, 140, 1760, 40, "Regular;26", "gold"),
 	'<widget source="list" render="Listbox" position="80,186" size="1760,740" %s>' % LISTATTR + _HROWS % (1740, 1720, 1720)]
 screens.append(full("NileGlassSearch", _se))
+screens.append(full("NileGlassNotices", _se))
 
 
 # ---- bitrate viewer (NileGlassSetup/cambar.py): Mb/s, quality, last minute, this channel's usual

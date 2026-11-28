@@ -227,6 +227,7 @@
 			<convert type="ServiceInfo">IsCrypted</convert>
 			<convert type="ConditionalShowHide"/>
 		</widget>
+		<widget source="session.CurrentService" render="Label" position="1014,843" size="124,40" font="Regular;20" foregroundColor="gold" backgroundColor="bgDeep" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGStatus">Badge</convert></widget>
 		<widget source="session.RecordState" render="Pixmap" pixmap="NileGlass_FHD/icons/ib_rec_on.png" position="1168,843" size="96,40" alphatest="blend" zPosition="2">
 			<convert type="ConditionalShowHide">Blink</convert>
 		</widget>
@@ -302,10 +303,8 @@
 			<convert type="NGCodec">Codecs</convert>
 		</widget>
 		<eLabel text="CA" position="690,1018" size="40,34" font="Regular;22" foregroundColor="orange" backgroundColor="bgDeep" transparent="1" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="730,1018" size="268,34" font="Regular;22" foregroundColor="fg" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1">
-			<convert type="PliExtraInfo">CryptoNameCaid</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="1000,1018" size="372,34" font="Regular;22" foregroundColor="accent" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1" halign="right"><convert type="NGBitrate">Compact</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="730,1018" size="330,34" font="Regular;22" foregroundColor="fg" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1"><convert type="NGEcm">Brief</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="1066,1018" size="306,34" font="Regular;22" foregroundColor="accent" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1" halign="right"><convert type="NGBitrate">Compact</convert></widget>
 
 		<!-- internet stream (IPTV / web radio): badge instead of the signal panel -->
 		<widget source="session.CurrentService" render="FixedLabel" text="IPTV" position="1426,894" size="220,54" font="Medium;46" foregroundColor="accent" backgroundColor="bgDeep" transparent="1" valign="center" halign="left" noWrap="1"><convert type="NGStream">Only</convert></widget>
@@ -2276,6 +2275,11 @@
 		<eLabel text="OK: تشغيل أو فتح   ·   الأخضر: بحث" position="1240,860" size="570,40" font="Regular;22" foregroundColor="fgMute" backgroundColor="bgCard" transparent="1" halign="left" valign="center"/>
 	</screen>
 	<screen name="NileGlassSearch" position="0,0" size="1920,1080" backgroundColor="transparent" flags="wfNoBorder">
+		<panel name="NG_Frame"/>
+		<widget name="info" position="80,140" size="1760,40" font="Regular;26" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="list" render="Listbox" position="80,186" size="1760,740" backgroundColor="bg" foregroundColor="fg" foregroundColorSelected="white" backgroundColorSelected="bgSel" scrollbarMode="showOnDemand" scrollbarWidth="6" scrollbarSliderForegroundColor="accent" transparent="1"><convert type="TemplatedMultiContent">{"template": [MultiContentEntryText(pos=(14, 0), size=(1740, 78), font=2, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=2, color="#2f9cff", color_sel="#2f9cff"), MultiContentEntryText(pos=(24, 4), size=(1720, 40), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=0), MultiContentEntryText(pos=(24, 46), size=(1720, 30), font=1, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=1, color="#9aa3ae", color_sel="#ffffff")], "fonts": [gFont("Medium", 30), gFont("Regular", 24), gFont("Medium", 30)], "itemHeight": 78}</convert></widget>
+	</screen>
+	<screen name="NileGlassNotices" position="0,0" size="1920,1080" backgroundColor="transparent" flags="wfNoBorder">
 		<panel name="NG_Frame"/>
 		<widget name="info" position="80,140" size="1760,40" font="Regular;26" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
 		<widget source="list" render="Listbox" position="80,186" size="1760,740" backgroundColor="bg" foregroundColor="fg" foregroundColorSelected="white" backgroundColorSelected="bgSel" scrollbarMode="showOnDemand" scrollbarWidth="6" scrollbarSliderForegroundColor="accent" transparent="1"><convert type="TemplatedMultiContent">{"template": [MultiContentEntryText(pos=(14, 0), size=(1740, 78), font=2, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=2, color="#2f9cff", color_sel="#2f9cff"), MultiContentEntryText(pos=(24, 4), size=(1720, 40), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=0), MultiContentEntryText(pos=(24, 46), size=(1720, 30), font=1, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=1, color="#9aa3ae", color_sel="#ffffff")], "fonts": [gFont("Medium", 30), gFont("Regular", 24), gFont("Medium", 30)], "itemHeight": 78}</convert></widget>

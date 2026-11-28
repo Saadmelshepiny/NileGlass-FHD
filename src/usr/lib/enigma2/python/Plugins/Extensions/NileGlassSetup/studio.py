@@ -71,7 +71,16 @@ def choices():
 		"channels": [("posters", "بالبوسترات"), ("simple", "بسيطة")], "menus": [("popup", "لوحة فوق القناة"), ("full", "شاشة كاملة")],
 		"direction": [("auto", "تلقائي"), ("rtl", "من اليمين"), ("ltr", "من الشمال")],
 		"text_finish": [("normal", "عادي"), ("glossy", "لامع"), ("matte", "مطفي")],
+		"wallpaper": [("", "بدون"), ("daily", "تتغير كل يوم")] + [(n, n.rsplit(".", 1)[0].replace("_", " ")) for n, p in _walls()],
 	}
+
+
+def _walls():
+	try:
+		from Components.Renderer.NGWallpaper import pictures
+		return pictures()
+	except Exception:
+		return []
 
 
 SWITCHES = {"lite": "الوضع الخفيف (أقصى سرعة)", "square_corners": "أركان حادة (أسرع)", "bold_titles": "عناوين عريضة", "outline": "حواف للنص",
@@ -228,9 +237,9 @@ small{color:var(--dim)}
 <section id="el"><h2>عناصر الإنفوبار (المعلَّم ظاهر)</h2></section>
 </main>
 <script>
-const LOOK=["look","text_color","ib_color","icons","infobar","sib","channels","menus","font","title_font","text_finish","direction","transparency"];
+const LOOK=["wallpaper","look","text_color","ib_color","icons","infobar","sib","channels","menus","font","title_font","text_finish","direction","transparency"];
 const SIZES=["font_size","infobar_size","list_size","epg_size","desc_size","card_size"];
-const NAMES={look:"المظهر",text_color:"لون النص",ib_color:"لون الإنفوبار",icons:"شكل الأيقونات",infobar:"الإنفوبار",sib:"الإنفوبار الثاني",channels:"قائمة القنوات",menus:"القوائم",font:"الخط",title_font:"خط العناوين",text_finish:"لمعة النص",direction:"اتجاه الكتابة",transparency:"الشفافية",font_size:"حجم الخط",infobar_size:"حجم الإنفوبار",list_size:"حجم القوائم",epg_size:"حجم الدليل",desc_size:"حجم الوصف",card_size:"حجم الكروت"};
+const NAMES={wallpaper:"خلفية القوائم",look:"المظهر",text_color:"لون النص",ib_color:"لون الإنفوبار",icons:"شكل الأيقونات",infobar:"الإنفوبار",sib:"الإنفوبار الثاني",channels:"قائمة القنوات",menus:"القوائم",font:"الخط",title_font:"خط العناوين",text_finish:"لمعة النص",direction:"اتجاه الكتابة",transparency:"الشفافية",font_size:"حجم الخط",infobar_size:"حجم الإنفوبار",list_size:"حجم القوائم",epg_size:"حجم الدليل",desc_size:"حجم الوصف",card_size:"حجم الكروت"};
 let M=null,S={};
 const $=id=>document.getElementById(id);
 function msg(t,ok){$("msg").textContent=t;$("msg").className=ok?"ok":"bad"}
