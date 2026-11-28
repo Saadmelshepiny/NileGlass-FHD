@@ -116,6 +116,7 @@ dash = {dash}
 cl_posters = {cl_posters}
 bitrate_memory = {bitrate_memory}
 bitrate_alert = {bitrate_alert}
+studio = {studio}
 lcd = {lcd}
 lcd_prev = {lcd_prev}
 
@@ -160,6 +161,7 @@ square_corners = {square_corners}
 look = {look}
 icons = {icons}
 ib_color = {ib_color}
+ib_hide = {ib_hide}
 """
 
 
@@ -272,6 +274,10 @@ class NileGlassSetup(Setup):
 				"bold_titles": True, "outline": False, "direction": "auto", "translate": True}
 			accents, fontsets = [("blue", "blue")], [("ubuntu", "Ubuntu")]
 		self.infobar = NoSave(ConfigSelection(default=style.get("infobar", "full"), choices=[("full", T("Full (signal + details)", "كامل (الإشارة والتفاصيل)")), ("compact", T("Compact", "مختصر"))]))
+		hidden = [x for x in str(style.get("ib_hide", "") or "").split(",") if x]
+		elems = getattr(Style, "IB_ELEMENTS", ()) if Style else ()
+		self.ibCustom = NoSave(ConfigYesNo(default=bool(hidden)))
+		self.ibElems = [(e, NoSave(ConfigYesNo(default=e not in hidden))) for e in elems]
 		self.accent = NoSave(ConfigSelection(default=style["accent"], choices=accents))
 		self.transparency = NoSave(ConfigSelection(default=str(style["transparency"]), choices=[
 			("0", T("0% (solid - nothing behind)", "0% (معتم تمامًا - بدون أي خيالات)")), ("10", T("10% (almost solid)", "10% (شبه معتم)")), ("20", T("20% (default)", "20% (الافتراضي)")),
@@ -372,6 +378,7 @@ class NileGlassSetup(Setup):
 		self.clPosters = NoSave(ConfigYesNo(default=confBool("extras", "cl_posters", True)))
 		self.brMemory = NoSave(ConfigYesNo(default=confBool("extras", "bitrate_memory", True)))
 		self.brAlert = NoSave(ConfigYesNo(default=confBool("extras", "bitrate_alert", True)))
+		self.studio = NoSave(ConfigYesNo(default=confBool("extras", "studio", False)))
 		self.lcdOld = confBool("extras", "lcd", False)
 		self.lcd = NoSave(ConfigYesNo(default=self.lcdOld))
 		# front display: layout, sizes and colours (written into its display skin on save)
@@ -469,6 +476,8 @@ class NileGlassSetup(Setup):
 			(i + T("Menus and settings", "شكل القوائم والإعدادات"), self.menus, T("Panel over the picture: the menus and all settings screens open as a panel in the middle and the channel keeps playing full size around it. Full screen: the menu fills the screen with the channel in a small window.", "لوحة فوق القناة: القوائم وكل شاشات الإعدادات بتفتح كلوحة في النص والقناة شغالة بحجمها الكامل حواليها. شاشة كاملة: القائمة بتملا الشاشة والقناة في شاشة صغيرة.")),
 			(i + T("Event picture behind menus", "صورة البرنامج ورا القوائم"), self.menuBackdrop, T("The backdrop of the running programme behind the main menu and settings.", "خلفية البرنامج الشغال ورا القائمة الرئيسية والإعدادات.")),
 			(i + T("Infobar", "شكل الإنفوبار"), self.infobar, T("Full shows signal and service details, compact only the programmes.", "الكامل يعرض الإشارة وتفاصيل القناة، والمختصر البرامج فقط.")),
+			(i + T("Choose the infobar elements", "اختيار عناصر الإنفوبار"), self.ibCustom, T("Hide what you do not need from the infobar and the second infobar (weather, signal, encryption, bitrate...). Shown after a GUI restart.", "اخفي اللي مش محتاجه من الإنفوبار والإنفوبار الثاني (الطقس، الإشارة، التشفير، معدل البت...). بيظهر بعد إعادة تشغيل الواجهة.")),
+		] + ([(i + "   " + T(e.title(), (getattr(Style, "IB_ELEMENT_NAMES_AR", {}) or {}).get(e, e)), c, T("Yes: shown, No: hidden.", "نعم: ظاهر، لأ: مخفي.")) for e, c in self.ibElems] if self.ibCustom.value else []) + [
 			(i + T("Infobar background colour", "لون أرضية الإنفوبار"), self.ibColor, T("Colour of the infobar and second-infobar background (with the transparency chosen above). The preview on the right shows it over a picture.", "لون أرضية الإنفوبار والإنفوبار الثاني (بدرجة الشفافية اللي فوق). المعاينة على اليمين بتوريك اللون فوق صورة.")),
 			(i + T("Icon style", "شكل الأيقونات"), self.iconStyle, T("Look of the TXT / SUB / DOLBY / 16:9 / HD / CA / REC icons in the infobar. The preview on the right shows the chosen style.", "شكل أيقونات TXT و SUB و DOLBY و 16:9 و HD و CA و REC في الإنفوبار. المعاينة على اليمين بتوريك الشكل اللي اخترته.")),
 			(i + T("Accent colour", "لون التمييز"), self.accent, T("Colour of selection bars, progress bars and highlights.", "لون شريط التحديد وأشرطة التقدم والعناوين.")),
@@ -536,6 +545,7 @@ class NileGlassSetup(Setup):
 			(i + T("Cards beside menus and settings", "المربعات جنب القوائم والإعدادات"), self.dash, T("System, network, tuner and picture/sound cards beside the menus. Off: plain panels, faster menus.", "مربعات النظام والشبكة والموالفات والصوت والصورة جنب القوائم. لو قفلتها القوائم بتبقى لوحة بس وأسرع.")),
 			(i + T("Posters in the channel list", "البوسترات في قائمة القنوات"), self.clPosters, T("Posters of the running and next programmes in the channel list. Off: faster browsing of the channels.", "بوسترات البرنامج الحالي والقادم في قائمة القنوات. لو قفلتها التنقل بين القنوات أسرع.")),
 			(i + T("Remember each channel's bitrate", "حفظ معدل البت لكل قناة"), self.brMemory, T("Each channel's average is kept, to show 'lower than usual', a better copy on another satellite and the ranking (yellow in the bitrate screen).", "متوسط كل قناة بيتحفظ عشان يقولك 'أقل من المعتاد' ونسخة أعلى جودة على قمر تاني وترتيب القنوات (الأصفر في شاشة معدل البت).")),
+			(i + T("Skin Studio (from a phone)", "استوديو السكين (من الموبايل)"), self.studio, studioHelp()),
 			(i + T("Note when the picture data stops", "تنبيه لما بيانات الصورة تقف"), self.brAlert, T("Live TV only: a short note when a channel that had a picture sends no video data for 8 seconds. Nothing else is done.", "للبث المباشر بس: رسالة صغيرة لو قناة كانت شغالة وقفت بيانات الصورة 8 ثواني. مفيش أي تصرف تاني.")),
 		]
 		if hasLcd():
@@ -685,6 +695,7 @@ class NileGlassSetup(Setup):
 			"look": self.look.value,
 			"icons": self.iconStyle.value,
 			"ib_color": self.ibColor.value,
+			"ib_hide": ",".join(e for e, c in self.ibElems if not c.value) if self.ibCustom.value else "",
 			"omdb_key": self.omdbKey.value.strip(),
 			"hijri": 1 if self.hijri.value else 0,
 			"hijri_offset": self.hijriOffset.value,
@@ -693,6 +704,7 @@ class NileGlassSetup(Setup):
 			"cl_posters": 1 if self.clPosters.value else 0,
 			"bitrate_memory": 1 if self.brMemory.value else 0,
 			"bitrate_alert": 1 if self.brAlert.value else 0,
+			"studio": 1 if self.studio.value else 0,
 			"lcd": 1 if self.lcd.value else 0,
 			"lcd_prev": self.lcdPrev(),
 		}
@@ -850,6 +862,7 @@ class NileGlassSetup(Setup):
 	def tools(self):
 		items = [
 			(T("Skin doctor (check and fix)", "طبيب السكين (فحص وإصلاح)"), "doctor"),
+			(T("Skin Studio (change the look from a phone)", "استوديو السكين (غيّر الشكل من الموبايل)"), "studio"),
 			(T("Emu center (OSCam / NCam)", "مركز الإيمو (OSCam / NCam)"), "emu"),
 			(T("Check for updates", "التحقق من التحديثات"), "update"),
 			(T("Download posters of the bouquets now", "تحميل بوسترات الباقات الآن"), "prefetch"),
@@ -933,6 +946,8 @@ class NileGlassSetup(Setup):
 			self.fontLibrary()
 		elif action == "doctor":
 			openDoctor(self.session)
+		elif action == "studio":
+			self.session.open(MessageBox, studioHelp(), MessageBox.TYPE_INFO)
 		elif action == "emu":
 			openCamCenter(self.session)
 		elif action == "crashes":
@@ -1001,6 +1016,18 @@ class NileGlassSetup(Setup):
 						removed += len([n for n in os.listdir(sd) if n.endswith((".jpg", ".json"))])
 						shutil.rmtree(sd, ignore_errors=True)
 		self.session.open(MessageBox, T("Cleared (%d files). Restart the GUI to start fresh.", "تم المسح (%d ملف). أعد تشغيل الواجهة للبدء من جديد.") % removed, MessageBox.TYPE_INFO, timeout=6)
+
+
+def studioHelp():
+	try:
+		from .studio import url, pin, _port
+	except Exception:
+		return ""
+	if not confBool("extras", "studio", False):
+		return T("Change colours, fonts, sizes and infobar elements from a phone or a computer on your home network. Off now: switch it on, save, restart the GUI.",
+			"غيّر الألوان والخطوط والأحجام وعناصر الإنفوبار من الموبايل أو الكمبيوتر على شبكة البيت. مقفول دلوقتي: شغّله واحفظ وأعد تشغيل الواجهة.")
+	return T("Open %s on a phone on the same network.  Code for changes: %s.  Keep it off if the box is reachable from the internet.",
+		"افتح %s من موبايل على نفس الشبكة.   كود التغيير: %s.   اقفله لو الجهاز مفتوح على الإنترنت.") % (url(), pin())
 
 
 # --------------------------------------------------------------------- the skin doctor
@@ -1314,6 +1341,11 @@ def sessionstart(reason, session=None, **kwargs):
 						_sys.setswitchinterval(0.001)
 				except Exception as err:
 					print("[NileGlass] switch interval:", err)
+				try:
+					from .studio import start as studioStart
+					studioStart(session)
+				except Exception as err:
+					print("[NileGlass] studio:", err)
 				try:
 					from Components.Converter.NGBitrate import startBackground
 					startBackground()

@@ -193,7 +193,14 @@ DEFAULTS = {"accent": "blue", "transparency": "20", "font": "ubuntu", "font_size
 	"infobar_size": "100", "text_color": "white", "bold_titles": "1", "outline": "0", "direction": "auto", "translate": "1",
 	"channels": "posters", "sib": "cinema", "menu_backdrop": "1", "opaque_screens": "0", "text_finish": "normal", "ok_upcoming": "1", "lite": "0",
 	"icons": "classic", "ib_color": "graphite", "menus": "popup", "square_corners": "0", "look": "classic",
-	"title_font": "same", "list_size": "100", "epg_size": "100", "desc_size": "100", "card_size": "100", "season": "0"}
+	"title_font": "same", "list_size": "100", "epg_size": "100", "desc_size": "100", "card_size": "100", "season": "0",
+	"ib_hide": ""}
+
+# infobar elements that can be hidden (style ib_hide = comma list); shown by default
+IB_ELEMENTS = ("weather", "date", "poster", "next", "flags", "signal", "ecm", "codec", "bitrate", "subs", "storage")
+IB_ELEMENT_NAMES_AR = {"weather": "الطقس", "date": "التاريخ (والهجري)", "poster": "البوستر والتقييم", "next": "البرنامج اللي بعده",
+	"flags": "علامات القناة (HD، ترجمة، دولبي...)", "signal": "الإشارة (SNR / AGC / BER)", "ecm": "التشفير والإيمو", "codec": "الدقة والكوديك",
+	"bitrate": "معدل البت", "subs": "علامة الترجمة", "storage": "تحذير المساحة"}
 AREA_SIZES = (80, 90, 100, 110, 120, 130)
 AREA_KEYS = ("list_size", "epg_size", "desc_size", "card_size")
 TEXT_FINISHES = ("normal", "glossy", "matte")
@@ -293,6 +300,7 @@ def readStyle(confFile=CONF_FILE):
 		style["text_finish"] = "normal"
 	if style["icons"] not in ICON_STYLES:
 		style["icons"] = "classic"
+	style["ib_hide"] = ",".join(x for x in (style.get("ib_hide") or "").replace(" ", "").split(",") if x in IB_ELEMENTS)
 	for k in ("bold_titles", "outline", "translate", "menu_backdrop", "opaque_screens", "ok_upcoming", "lite", "square_corners", "season"):
 		style[k] = str(style[k]).strip().lower() in ("1", "yes", "true", "on")
 	return style
@@ -577,6 +585,76 @@ def _scaleAreas(scr, style):
 	return changed
 
 
+def _ibMatch(el, element):
+	"""does this infobar widget belong to the element?"""
+	render = el.get("render") or ""
+	src = el.get("source") or ""
+	convs = [(c.get("type") or "", (c.text or "").strip()) for c in el.findall("convert")]
+	types = [t for t, _ in convs]
+	pix = (el.get("pixmap") or "").rsplit("/", 1)[-1]
+	if element == "weather":
+		return render == "NGWeatherIcon" or "NGWeather" in types
+	if element == "date":
+		return "NGDate" in types or "NGHijri" in types
+	if element == "poster":
+		return render in ("NGPoster", "NGStars")
+	if element == "next":
+		return src == "session.Event_Next" and render != "NGPoster"
+	if element == "flags":
+		return pix.startswith("ib_") and pix.endswith("_on.png") and pix != "ib_rec_on.png"
+	if element == "signal":
+		return src == "session.FrontendStatus"
+	if element == "ecm":
+		return "NGEcm" in types or any(t == "PliExtraInfo" and a.startswith("Crypto") for t, a in convs)
+	if element == "codec":
+		return "NGCodec" in types
+	if element == "bitrate":
+		return "NGBitrate" in types
+	if element == "subs":
+		return "NGSubs" in types
+	if element == "storage":
+		return any(t == "NGSysInfo" and a == "StorageWarn" for t, a in convs)
+	return False
+
+
+def _box(el):
+	try:
+		x, y = [int(v) for v in el.get("position", "").split(",")]
+		w, h = [int(v) for v in el.get("size", "").split(",")]
+		return x, y, w, h
+	except (ValueError, AttributeError):
+		return None
+
+
+def _hideElements(scr, hide):
+	"""take the chosen elements out of an infobar screen; captions and the 'off'
+	pictures on the same row next to them go too.  -> changed"""
+	if not hide:
+		return False
+	removed = []
+	for parent in list(scr.iter()):
+		for el in list(parent):
+			if el.tag == "widget" and any(_ibMatch(el, e) for e in hide):
+				b = _box(el)
+				if b:
+					removed.append(b)
+				parent.remove(el)
+	if not removed:
+		return False
+	for parent in list(scr.iter()):
+		for el in list(parent):
+			if el.tag not in ("eLabel", "ePixmap") or (el.tag == "eLabel" and not el.get("text") and not el.get("pixmap") and el.get("size", "").endswith(",1")):
+				continue
+			b = _box(el)
+			if not b or b[2] > 600:               # backgrounds and long lines stay
+				continue
+			for x, y, w, h in removed:
+				if b[1] == y and b[3] == h and b[0] < x + w + 12 and x < b[0] + b[2] + 12:
+					parent.remove(el)
+					break
+	return True
+
+
 def _transformedScreens(style, skinDir, language=None):
 	ibFactor = style.get("infobar_size", 100) / 100.0
 	outline = bool(style.get("outline"))
@@ -600,6 +678,8 @@ def _transformedScreens(style, skinDir, language=None):
 		outlined = LOOKS[style.get("look", "classic")][3] is not None
 		changed = transformScreen(scr, ibFactor, outline, rtl, style.get("text_finish") == "glossy" and not lite)
 		changed = _scaleAreas(scr, style) or changed
+		if name in INFOBAR_SCREENS and style.get("ib_hide"):
+			changed = _hideElements(scr, style["ib_hide"].split(",")) or changed
 		if lite or not style.get("menu_backdrop", True):
 			changed = _dropMenuBackdrops(scr) or changed
 		if outlined:

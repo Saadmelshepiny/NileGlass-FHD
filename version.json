@@ -1,12 +1,12 @@
 {
-  "version": "3.3.0",
-  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.3.0_all.ipk",
-  "sha256": "9b6b2e2d9eb7f28bd71393cfd08ec3c52ca80b2e9a2438354b633fbb5680b3a2",
-  "notes_ar": "معدل البت: الأرقام بالـ Mb/s، حكم على الجودة (ممتاز/كويس/ضعيف) حسب الدقة والكوديك، رسم لآخر دقيقة، المعتاد لكل قناة ونسخة أعلى جودة على قمر تاني، ترتيب قنواتك بالجودة (الأصفر)، علامة ملونة في الإنفوبار، تنبيه لما بيانات الصورة تقف (ممكن تقفله)",
-  "notes_en": "Bitrate: Mb/s, quality verdict by bits per point, last-minute graph, per-channel usual and better copy, ranking, coloured infobar badge, no-picture note",
+  "version": "3.4.0",
+  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.4.0_all.ipk",
+  "sha256": "badc88372821b49e6636a0c6e7cd4e65b86ee0beaca807f718dd98f1a72cc083",
+  "notes_ar": "التحكم في الشكل: تخفي أي عنصر من الإنفوبار والإنفوبار الثاني (الطقس، التاريخ، البوستر، اللي بعده، علامات القناة، الإشارة، التشفير، الكوديك، البت، الترجمة، المساحة) - استوديو السكين: تغيّر الألوان والخطوط والأحجام والعناصر من الموبايل على شبكة البيت بكود (مقفول لحد ما تشغله)",
+  "notes_en": "Infobar element toggles; Skin Studio phone page (LAN, PIN, off by default)",
   "previous": {
-    "version": "3.2.5",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.2.5_all.ipk",
-    "sha256": "20d95263032c0afb1f10d4a5d3f04c2bec51b01bbdb16b7c7fa93b2a5cc279ca"
+    "version": "3.3.0",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.3.0_all.ipk",
+    "sha256": "9b6b2e2d9eb7f28bd71393cfd08ec3c52ca80b2e9a2438354b633fbb5680b3a2"
   }
 }
