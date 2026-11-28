@@ -1,12 +1,12 @@
 {
-  "version": "3.6.0",
-  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.6.0_all.ipk",
-  "sha256": "5936177ba6da813d49891892485f342e3345736b237ab4480711ef5c25dfc7ec",
-  "notes_ar": "حالة الإضافات في الإنفوبار والرئيسية (أي إضافة تكتب ملف صغير في /tmp/NileGlass/status) - شاشة الإشعارات (من الرئيسية أو الأزرق) - تنبيه لما سطر الإيمو يقع 3 دقايق ولما يرجع - اسم السطر اللي فاتح القناة في الإنفوبار - خلفيات للقوائم (3 جاهزين، أو صورك، أو تتغير كل يوم)",
-  "notes_en": "Plugin status badges, notices screen, emu line-down notes, the line in the infobar, menu wallpapers",
+  "version": "3.7.0",
+  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.7.0_all.ipk",
+  "sha256": "1887326177baf7c747776dcae701bda4ad86ae900eec319dd9433d859615cf5d",
+  "notes_ar": "لقطة الشاشة وتسجيلها: صورة واحدة أو لحد 10 صور (PNG بأعلى جودة)، فيديو القناة 10 ثواني لحد دقيقة (جودة البث الأصلية بالصوت)، فيديو الشاشة كلها بالقوائم (MP4 لو ffmpeg متسطب) - من قايمة الأزرق، وتقدر تربطهم بزرار من إعداد الأزرار",
+  "notes_en": "Screenshots (1-10 PNG) and screen videos (channel 10-60 s in broadcast quality, or the whole screen with menus as MP4)",
   "previous": {
-    "version": "3.5.2",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.2_all.ipk",
-    "sha256": "b510fdf083ecd7d15923f94f3aa36ca97ef261f1b00aef211da9b11e38cd57b1"
+    "version": "3.6.0",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.6.0_all.ipk",
+    "sha256": "5936177ba6da813d49891892485f342e3345736b237ab4480711ef5c25dfc7ec"
   }
 }
