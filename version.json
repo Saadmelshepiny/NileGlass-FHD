@@ -1,12 +1,12 @@
 {
-  "version": "3.5.0",
-  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.0_all.ipk",
-  "sha256": "db7a5908e66e60edfdc68ea64cb6222756e9a887fb0e4af03c229ecc05027e4c",
-  "notes_ar": "الشاشة الرئيسية: مقترح دلوقتي (بيتعلم إنت بتتفرج على إيه كل ساعة)، الأكثر مشاهدة، كمّل اللي كنت بتشوفه من التسجيلات، أفلام وماتشات الليلة، إضافاتك - بحث واحد في القنوات والدليل والتسجيلات والإضافات (مع تسجيل البرامج الجاية)",
-  "notes_en": "Home screen (suggested now, most watched, continue watching, tonight, your plugins) and one search over channels, guide, recordings and plugins",
+  "version": "3.5.1",
+  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.1_all.ipk",
+  "sha256": "bb765c425740bb09d2f22346cc9f6fb5b8ed7622b298c8c75f6672bc1229d4a6",
+  "notes_ar": "الإنفوبار: معدل البت بس من غير كلمة الجودة (ممتاز/كويس/ضعيف)، والحكم على الجودة فاضل في شاشة معدل البت",
+  "notes_en": "Infobar shows the bitrate only (no quality word); the verdict stays in the bitrate screen",
   "previous": {
-    "version": "3.4.0",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.4.0_all.ipk",
-    "sha256": "badc88372821b49e6636a0c6e7cd4e65b86ee0beaca807f718dd98f1a72cc083"
+    "version": "3.5.0",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.0_all.ipk",
+    "sha256": "db7a5908e66e60edfdc68ea64cb6222756e9a887fb0e4af03c229ecc05027e4c"
   }
 }
