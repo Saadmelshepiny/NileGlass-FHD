@@ -114,6 +114,8 @@ hijri_offset = {hijri_offset}
 cast = {cast}
 dash = {dash}
 cl_posters = {cl_posters}
+bitrate_memory = {bitrate_memory}
+bitrate_alert = {bitrate_alert}
 lcd = {lcd}
 lcd_prev = {lcd_prev}
 
@@ -368,6 +370,8 @@ class NileGlassSetup(Setup):
 		self.cast = NoSave(ConfigYesNo(default=confBool("extras", "cast", False)))
 		self.dash = NoSave(ConfigYesNo(default=confBool("extras", "dash", True)))
 		self.clPosters = NoSave(ConfigYesNo(default=confBool("extras", "cl_posters", True)))
+		self.brMemory = NoSave(ConfigYesNo(default=confBool("extras", "bitrate_memory", True)))
+		self.brAlert = NoSave(ConfigYesNo(default=confBool("extras", "bitrate_alert", True)))
 		self.lcdOld = confBool("extras", "lcd", False)
 		self.lcd = NoSave(ConfigYesNo(default=self.lcdOld))
 		# front display: layout, sizes and colours (written into its display skin on save)
@@ -531,6 +535,8 @@ class NileGlassSetup(Setup):
 		items += [
 			(i + T("Cards beside menus and settings", "المربعات جنب القوائم والإعدادات"), self.dash, T("System, network, tuner and picture/sound cards beside the menus. Off: plain panels, faster menus.", "مربعات النظام والشبكة والموالفات والصوت والصورة جنب القوائم. لو قفلتها القوائم بتبقى لوحة بس وأسرع.")),
 			(i + T("Posters in the channel list", "البوسترات في قائمة القنوات"), self.clPosters, T("Posters of the running and next programmes in the channel list. Off: faster browsing of the channels.", "بوسترات البرنامج الحالي والقادم في قائمة القنوات. لو قفلتها التنقل بين القنوات أسرع.")),
+			(i + T("Remember each channel's bitrate", "حفظ معدل البت لكل قناة"), self.brMemory, T("Each channel's average is kept, to show 'lower than usual', a better copy on another satellite and the ranking (yellow in the bitrate screen).", "متوسط كل قناة بيتحفظ عشان يقولك 'أقل من المعتاد' ونسخة أعلى جودة على قمر تاني وترتيب القنوات (الأصفر في شاشة معدل البت).")),
+			(i + T("Note when the picture data stops", "تنبيه لما بيانات الصورة تقف"), self.brAlert, T("Live TV only: a short note when a channel that had a picture sends no video data for 8 seconds. Nothing else is done.", "للبث المباشر بس: رسالة صغيرة لو قناة كانت شغالة وقفت بيانات الصورة 8 ثواني. مفيش أي تصرف تاني.")),
 		]
 		if hasLcd():
 			items.append((i + T("Front display in NileGlass style", "الشاشة الأمامية بشكل NileGlass"), self.lcd, T("The receiver's front display shows the channel, logo, programme, progress and clock in the NileGlass style (GUI restart). Off: back to the display skin you had.", "شاشة الجهاز الأمامية تعرض القناة واللوجو والبرنامج والتقدم والساعة بشكل NileGlass (بعد إعادة تشغيل الواجهة). لو قفلته بيرجع شكل الشاشة اللي كان عندك.")))
@@ -685,6 +691,8 @@ class NileGlassSetup(Setup):
 			"cast": 1 if self.cast.value else 0,
 			"dash": 1 if self.dash.value else 0,
 			"cl_posters": 1 if self.clPosters.value else 0,
+			"bitrate_memory": 1 if self.brMemory.value else 0,
+			"bitrate_alert": 1 if self.brAlert.value else 0,
 			"lcd": 1 if self.lcd.value else 0,
 			"lcd_prev": self.lcdPrev(),
 		}
@@ -1306,6 +1314,11 @@ def sessionstart(reason, session=None, **kwargs):
 						_sys.setswitchinterval(0.001)
 				except Exception as err:
 					print("[NileGlass] switch interval:", err)
+				try:
+					from Components.Converter.NGBitrate import startBackground
+					startBackground()
+				except Exception as err:
+					print("[NileGlass] bitrate:", err)
 				try:
 					from .prewarm import start as prewarmStart
 					prewarmStart()

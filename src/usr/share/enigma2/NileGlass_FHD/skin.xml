@@ -305,9 +305,10 @@
 		<widget source="session.CurrentService" render="Label" position="730,1018" size="268,34" font="Regular;22" foregroundColor="fg" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1">
 			<convert type="PliExtraInfo">CryptoNameCaid</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="1000,1018" size="372,34" font="Regular;22" foregroundColor="accent" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1" halign="right">
-			<convert type="NGBitrate">Compact</convert>
-		</widget>
+		<widget source="session.CurrentService" render="Label" position="1000,1018" size="372,34" font="Regular;22" foregroundColor="green" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1" halign="right"><convert type="NGBitrate">Badge.good</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="1000,1018" size="372,34" font="Regular;22" foregroundColor="gold" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1" halign="right"><convert type="NGBitrate">Badge.ok</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="1000,1018" size="372,34" font="Regular;22" foregroundColor="red" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1" halign="right"><convert type="NGBitrate">Badge.low</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="1000,1018" size="372,34" font="Regular;22" foregroundColor="accent" backgroundColor="bgDeep" transparent="1" valign="center" noWrap="1" halign="right"><convert type="NGBitrate">Badge.none</convert></widget>
 
 		<!-- internet stream (IPTV / web radio): badge instead of the signal panel -->
 		<widget source="session.CurrentService" render="FixedLabel" text="IPTV" position="1426,894" size="220,54" font="Medium;46" foregroundColor="accent" backgroundColor="bgDeep" transparent="1" valign="center" halign="left" noWrap="1"><convert type="NGStream">Only</convert></widget>
@@ -388,7 +389,10 @@
 		<widget source="session.FrontendStatus" render="Progress" position="140,846" size="360,16" pixmap="NileGlass_FHD/ui/signal_wide.png" transparent="1" zPosition="1"><convert type="FrontendInfo">AGC</convert><convert type="NGStream"></convert></widget>
 		<widget source="session.FrontendStatus" render="Label" position="510,838" size="95,32" font="Regular;24" foregroundColor="green" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="FrontendInfo">AGC</convert><convert type="NGStream"></convert></widget>
 		<widget source="session.CurrentService" render="Label" position="780,798" size="416,32" font="Regular;24" foregroundColor="orange" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="NGCodec">Codecs</convert></widget>
-		<widget source="session.CurrentService" render="Label" position="780,838" size="416,32" font="Regular;22" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="NGBitrate">Compact</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="780,838" size="416,32" font="Regular;22" foregroundColor="green" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="NGBitrate">Badge.good</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="780,838" size="416,32" font="Regular;22" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="NGBitrate">Badge.ok</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="780,838" size="416,32" font="Regular;22" foregroundColor="red" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="NGBitrate">Badge.low</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="780,838" size="416,32" font="Regular;22" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="NGBitrate">Badge.none</convert></widget>
 		<widget source="session.CurrentService" render="Label" position="62,880" size="700,30" font="Regular;24" foregroundColor="fg" backgroundColor="bg" transparent="1" halign="left" valign="center" noWrap="1"><convert type="PliExtraInfo">CryptoBar</convert><convert type="NGStream"></convert></widget>
 		<widget source="session.CurrentService" render="Label" position="62,912" size="560,30" font="Regular;22" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center" noWrap="1"><convert type="PliExtraInfo">CryptoNameCaid</convert></widget>
 		<widget source="session.CurrentService" render="FixedLabel" position="1000,880" size="60,30" font="Regular;22" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="left" valign="center" noWrap="1" text="SID"><convert type="NGStream"></convert></widget>
@@ -1905,31 +1909,35 @@
 		<widget name="details" position="100,670" size="1720,222" font="Regular;24" foregroundColor="#c8ced6" backgroundColor="bgCard" transparent="1" halign="left" valign="top"/>
 		<widget name="hint" position="80,906" size="1760,40" font="Regular;22" foregroundColor="fgMute" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"/>
 	</screen>
-	<screen name="NileGlassBitrate" position="center,center" size="960,420" backgroundColor="transparent" flags="wfNoBorder">
-		<eLabel position="0,0" size="960,420" backgroundColor="bg" zPosition="-10" cornerRadius="24"/>
-		<eLabel position="0,0" size="960,3" backgroundColor="lineAccent" zPosition="-9"/>
-		<eLabel text="معدل البت (kb/s)" position="30,20" size="560,56" font="Medium;36" foregroundColor="fg" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="590,20" size="340,56" font="Regular;26" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="ServiceName">Name</convert></widget>
-		<eLabel position="30,90" size="900,1" backgroundColor="line" zPosition="-9"/>
-		<eLabel text="فيديو" position="30,116" size="160,44" font="Medium;30" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
-		<eLabel text="الحالي" position="200,116" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="200,154" size="170,52" font="Medium;40" foregroundColor="fg" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">video.cur</convert></widget>
-		<eLabel text="الأقل" position="380,116" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="380,154" size="170,52" font="Medium;32" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">video.min</convert></widget>
-		<eLabel text="الأعلى" position="560,116" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="560,154" size="170,52" font="Medium;32" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">video.max</convert></widget>
-		<eLabel text="المتوسط" position="740,116" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="740,154" size="170,52" font="Medium;32" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">video.avg</convert></widget>
-		<eLabel text="صوت" position="30,248" size="160,44" font="Medium;30" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
-		<eLabel text="الحالي" position="200,248" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="200,286" size="170,52" font="Medium;40" foregroundColor="fg" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">audio.cur</convert></widget>
-		<eLabel text="الأقل" position="380,248" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="380,286" size="170,52" font="Medium;32" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">audio.min</convert></widget>
-		<eLabel text="الأعلى" position="560,248" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="560,286" size="170,52" font="Medium;32" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">audio.max</convert></widget>
-		<eLabel text="المتوسط" position="740,248" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
-		<widget source="session.CurrentService" render="Label" position="740,286" size="170,52" font="Medium;32" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">audio.avg</convert></widget>
-		<eLabel text="بيتحدث كل ثانية  ·  OK / EXIT للإغلاق" position="30,376" size="900,32" font="Regular;22" foregroundColor="fgMute" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
+	<screen name="NileGlassBitrate" position="center,center" size="1240,750" backgroundColor="transparent" flags="wfNoBorder">
+		<eLabel position="0,0" size="1240,750" backgroundColor="bg" zPosition="-10" cornerRadius="24"/>
+		<eLabel position="0,0" size="1240,3" backgroundColor="lineAccent" zPosition="-9"/>
+		<eLabel text="معدل البت" position="30,20" size="500,56" font="Medium;36" foregroundColor="fg" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="session.CurrentService" render="Label" position="540,20" size="670,56" font="Regular;28" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="ServiceName">Name</convert></widget>
+		<eLabel position="30,88" size="1180,1" backgroundColor="line" zPosition="-9"/>
+		<eLabel text="فيديو  (Mb/s)" position="30,100" size="330,36" font="Medium;28" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="session.CurrentService" render="Label" position="30,138" size="330,96" font="Medium;80" foregroundColor="fg" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">video.cur</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="380,140" size="400,70" font="Medium;52" foregroundColor="green" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">Quality.good</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="380,140" size="400,70" font="Medium;52" foregroundColor="gold" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">Quality.ok</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="380,140" size="400,70" font="Medium;52" foregroundColor="red" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">Quality.low</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="380,210" size="830,40" font="Regular;26" foregroundColor="fgDim" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">Format</convert></widget>
+		<eLabel text="الأقل" position="30,270" size="220,32" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="session.CurrentService" render="Label" position="30,304" size="220,50" font="Medium;36" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">video.min</convert></widget>
+		<eLabel text="الأعلى" position="268,270" size="220,32" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="session.CurrentService" render="Label" position="268,304" size="220,50" font="Medium;36" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">video.max</convert></widget>
+		<eLabel text="المتوسط" position="506,270" size="220,32" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="session.CurrentService" render="Label" position="506,304" size="220,50" font="Medium;36" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">video.avg</convert></widget>
+		<eLabel text="الصوت kb/s" position="744,270" size="220,32" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="session.CurrentService" render="Label" position="744,304" size="220,50" font="Medium;36" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">audio.cur</convert></widget>
+		<eLabel text="متوسط الصوت" position="982,270" size="220,32" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="session.CurrentService" render="Label" position="982,304" size="220,50" font="Medium;36" foregroundColor="#c8ced6" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">audio.avg</convert></widget>
+		<eLabel text="آخر دقيقة" position="30,370" size="400,30" font="Regular;22" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<eLabel text="الخط = المعتاد للقناة" position="810,370" size="400,30" font="Regular;22" foregroundColor="fgMute" backgroundColor="bg" transparent="1" halign="right" valign="center"/>
+		<widget source="session.CurrentService" render="NGBitrateGraph" position="30,404" size="1180,170" barColor="#2ec4e6" dropColor="#f0c419" emptyColor="#e23b3b" backColor="#121b26" lineColor="#8a94a0"><convert type="NGBitrate">Graph</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="30,590" size="1180,42" font="Regular;28" foregroundColor="fg" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">Usual</convert></widget>
+		<widget source="session.CurrentService" render="Label" position="30,636" size="1180,42" font="Regular;28" foregroundColor="gold" backgroundColor="bg" transparent="1" noWrap="1" halign="left" valign="center"><convert type="NGBitrate">Best</convert></widget>
+		<eLabel position="30,692" size="1180,1" backgroundColor="line" zPosition="-9"/>
+		<eLabel text="الأصفر: ترتيب قنواتك بالجودة   ·   بيتحدث كل ثانية   ·   OK / EXIT للإغلاق" position="30,700" size="1180,40" font="Regular;22" foregroundColor="fgMute" backgroundColor="bg" transparent="1" halign="center" valign="center"/>
 	</screen>
 	<screen name="PositionerSetup" position="40,center" size="1503,849" backgroundColor="transparent" flags="wfNoBorder">
 		<eLabel position="0,0" size="1503,849" backgroundColor="bg" zPosition="-10" cornerRadius="24"/>

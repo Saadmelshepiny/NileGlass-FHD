@@ -241,6 +241,9 @@ def render(name, data, bgimg, extra=None, outname=None):
 			if extra and wname in extra:
 				extra[wname](canvas, el)
 				continue
+			if extra and ("__render__%s" % render_) in extra:
+				extra["__render__%s" % render_](canvas, el)
+				continue
 			if extra and src in extra and render_ in ("Listbox",):
 				extra[src](canvas, el)
 				continue
@@ -964,10 +967,35 @@ render("NileGlassCamBar", dict(common, **{"cam|": "oscam", "info|": "3 إيمو�
 	"session.CurrentService|NGEcm:Protocol": "cccam", "session.CurrentService|NGEcm:Hops": "1", "session.CurrentService|NGEcm:Time": "182 ms",
 	"session.CurrentService|PliExtraInfo:CryptoNameCaid": "Nagravision:1884", "session.CurrentService|PliExtraInfo:CryptoBar": "B I N S T V BI BU CO CW ND PV VM"}), bg, {"left": lambda c, e: drawPix(c, e, pix("icons/arrow_left.png")), "right": lambda c, e: drawPix(c, e, pix("icons/arrow_right.png"))})
 brd = dict(common)
-for w, vals in (("video", ("5634", "1379", "11532", "5513")), ("audio", ("190", "151", "229", "190"))):
+for w, vals in (("video", ("5.6", "1.4", "11.5", "5.5")), ("audio", ("190", "151", "229", "190"))):
 	for f, v in zip(("cur", "min", "max", "avg"), vals):
 		brd["session.CurrentService|NGBitrate:%s.%s" % (w, f)] = v
-render("NileGlassBitrate", brd, bg)
+brd.update({"session.CurrentService|NGBitrate:Quality.ok": "كويس", "session.CurrentService|NGBitrate:Quality.good": "", "session.CurrentService|NGBitrate:Quality.low": "",
+	"session.CurrentService|NGBitrate:Format": "1920x1080  ·  25 fps  ·  H.264  ·  0.11 بت/نقطة",
+	"session.CurrentService|NGBitrate:Usual": "أقل من المعتاد بـ 31%   (المعتاد 8.1 Mb/s)",
+	"session.CurrentService|NGBitrate:Best": "نسخة أعلى جودة: 11.2 Mb/s على 7.0E"})
+
+
+def brGraph(canvas, el):
+	import random
+	random.seed(4)
+	x, y = xy(el.get("position")); w, h = xy(el.get("size"))
+	canvas.alpha_composite(Image.new("RGBA", (w, h), (18, 27, 38, 255)), (x, y))
+	d = ImageDraw.Draw(canvas)
+	vals = [5600 + random.randint(-1500, 2500) for _ in range(60)]
+	vals[37] = 1900; vals[38] = 0
+	top = 11000.0
+	for i, v in enumerate(vals):
+		bx = x + i * (w // 60)
+		if v <= 0:
+			d.rectangle((bx, y + h - 4, bx + w // 60 - 2, y + h), fill=(226, 59, 59, 255)); continue
+		bh = int(h * v / top)
+		d.rectangle((bx, y + h - bh, bx + w // 60 - 2, y + h), fill=(240, 196, 25, 255) if v < 2800 else (46, 196, 230, 255))
+	ly = y + h - int(h * 8100 / top)
+	d.rectangle((x, ly, x + w, ly + 1), fill=(138, 148, 160, 255))
+
+
+render("NileGlassBitrate", brd, bg, {"__render__NGBitrateGraph": brGraph})
 render("PVRState", dict(common, **{"state|": "إيقاف مؤقت", "speed|": "", "eventname|": "Batman v Superman"}), bg, {"statusicon": lambda c, e: drawPix(c, e, pix("icons/pvr_1.png"))})
 render("Nab_DoStartCam", dict(common, **{"lab1|": "جاري تشغيل\noscam ...", "Title|@Label": "الإيمو"}), bg, {"connect": lambda c, e: drawPix(c, e, pix("icons/camstart_1.png"))})
 

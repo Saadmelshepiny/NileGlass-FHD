@@ -249,4 +249,18 @@ class NileGlassBitrate(Screen):
 	def __init__(self, session):
 		Screen.__init__(self, session)
 		self.skinName = "NileGlassBitrate"
-		self["actions"] = ActionMap(["OkCancelActions"], {"ok": self.close, "cancel": self.close}, -2)
+		self["actions"] = ActionMap(["OkCancelActions", "ColorActions"], {"ok": self.close, "cancel": self.close, "yellow": self.ranking}, -2)
+
+	def ranking(self):
+		"""the channels watched before, best picture first (each channel's average of earlier days)"""
+		from Components.Converter.NGBitrate import engine, mb, QUALITY
+		from .textlines import NileGlassLines
+		rows = engine.memory.ranking()
+		if not rows:
+			text = "لسه مفيش قنوات متقاسة.\nكل قناة بتتحفظ بعد ما تتفرج عليها شوية (حوالي نص دقيقة أو أكتر)."
+		else:
+			lines = ["قنواتك بالترتيب من الأعلى جودة (متوسط الفيديو):", ""]
+			for i, (avg, cls, name, fmt, sat) in enumerate(rows[:150]):
+				lines.append("%3d   %5s Mb/s   %-6s   %s   %s%s" % (i + 1, mb(avg), QUALITY.get(cls, "-"), name, fmt, ("   " + sat) if sat else ""))
+			text = "\n".join(lines)
+		self.session.open(NileGlassLines, text, "ترتيب القنوات بالجودة")

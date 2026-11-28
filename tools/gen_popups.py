@@ -520,21 +520,36 @@ _tl = ['<widget source="list" render="Listbox" position="80,150" size="1760,760"
 screens.append(full("NileGlassLines", _tl))
 
 
-# ---- bitrate viewer (NileGlassSetup/cambar.py)
-_br = []
-for i, (title, which) in enumerate((("فيديو", "video"), ("صوت", "audio"))):
-	y = 116 + i * 132
-	_br.append('\t\t<eLabel text="%s" position="30,%d" size="160,44" font="Medium;30" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="left" valign="center"/>' % (title, y))
-	for j, (capt, field) in enumerate((("الحالي", "cur"), ("الأقل", "min"), ("الأعلى", "max"), ("المتوسط", "avg"))):
-		x = 200 + j * 180
-		_br.append('\t\t<eLabel text="%s" position="%d,%d" size="170,34" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="center" valign="center"/>' % (capt, x, y))
-		_br.append('\t\t<widget source="session.CurrentService" render="Label" position="%d,%d" size="170,52" font="Medium;%d" foregroundColor="%s" backgroundColor="bg" transparent="1" halign="center" valign="center" noWrap="1"><convert type="NGBitrate">%s.%s</convert></widget>' % (x, y + 38, 40 if field == "cur" else 32, "fg" if field == "cur" else "#c8ced6", which, field))
-screens.append('\t<screen name="NileGlassBitrate" position="center,center" size="960,420" backgroundColor="transparent" flags="wfNoBorder">\n'
-	'\t\t<eLabel position="0,0" size="960,420" backgroundColor="bg" zPosition="-10"/>\n\t\t<eLabel position="0,0" size="960,3" backgroundColor="lineAccent" zPosition="-9"/>\n'
-	'\t\t<eLabel text="معدل البت (kb/s)" position="30,20" size="560,56" font="Medium;36" foregroundColor="fg" backgroundColor="bg" transparent="1" halign="left" valign="center"/>\n'
-	'\t\t<widget source="session.CurrentService" render="Label" position="590,20" size="340,56" font="Regular;26" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="ServiceName">Name</convert></widget>\n'
-	'\t\t<eLabel position="30,90" size="900,1" backgroundColor="line" zPosition="-9"/>\n' + "\n".join(_br) + '\n'
-	'\t\t<eLabel text="بيتحدث كل ثانية  ·  OK / EXIT للإغلاق" position="30,376" size="900,32" font="Regular;22" foregroundColor="fgMute" backgroundColor="bg" transparent="1" halign="center" valign="center"/>\n'
+# ---- bitrate viewer (NileGlassSetup/cambar.py): Mb/s, quality, last minute, this channel's usual
+def _bw(conv, x, y, w, h, font, color, extra='halign="left" valign="center"'):
+	return '\t\t<widget source="session.CurrentService" render="Label" position="%d,%d" size="%d,%d" font="%s" foregroundColor="%s" backgroundColor="bg" transparent="1" noWrap="1" %s><convert type="NGBitrate">%s</convert></widget>' % (x, y, w, h, font, color, extra, conv)
+
+
+def _bc(text, x, y, w, h=32, color="fgDim", font="Regular;24", al="left"):
+	return '\t\t<eLabel text="%s" position="%d,%d" size="%d,%d" font="%s" foregroundColor="%s" backgroundColor="bg" transparent="1" halign="%s" valign="center"/>' % (text, x, y, w, h, font, color, al)
+
+
+_br = [_bc("فيديو  (Mb/s)", 30, 100, 330, 36, "accent", "Medium;28"),
+	_bw("video.cur", 30, 138, 330, 96, "Medium;80", "fg"),
+	_bw("Quality.good", 380, 140, 400, 70, "Medium;52", "green"),
+	_bw("Quality.ok", 380, 140, 400, 70, "Medium;52", "gold"),
+	_bw("Quality.low", 380, 140, 400, 70, "Medium;52", "red"),
+	_bw("Format", 380, 210, 830, 40, "Regular;26", "fgDim")]
+for i, (capt, conv) in enumerate((("الأقل", "video.min"), ("الأعلى", "video.max"), ("المتوسط", "video.avg"), ("الصوت kb/s", "audio.cur"), ("متوسط الصوت", "audio.avg"))):
+	x = 30 + i * 238
+	_br += [_bc(capt, x, 270, 220), _bw(conv, x, 304, 220, 50, "Medium;36", "#c8ced6")]
+_br += [_bc("آخر دقيقة", 30, 370, 400, 30, "fgDim", "Regular;22"),
+	_bc("الخط = المعتاد للقناة", 810, 370, 400, 30, "fgMute", "Regular;22", "right"),
+	'\t\t<widget source="session.CurrentService" render="NGBitrateGraph" position="30,404" size="1180,170" barColor="#2ec4e6" dropColor="#f0c419" emptyColor="#e23b3b" backColor="#121b26" lineColor="#8a94a0"><convert type="NGBitrate">Graph</convert></widget>',
+	_bw("Usual", 30, 590, 1180, 42, "Regular;28", "fg"),
+	_bw("Best", 30, 636, 1180, 42, "Regular;28", "gold")]
+screens.append('\t<screen name="NileGlassBitrate" position="center,center" size="1240,750" backgroundColor="transparent" flags="wfNoBorder">\n'
+	'\t\t<eLabel position="0,0" size="1240,750" backgroundColor="bg" zPosition="-10" cornerRadius="24"/>\n\t\t<eLabel position="0,0" size="1240,3" backgroundColor="lineAccent" zPosition="-9"/>\n'
+	'\t\t<eLabel text="معدل البت" position="30,20" size="500,56" font="Medium;36" foregroundColor="fg" backgroundColor="bg" transparent="1" halign="left" valign="center"/>\n'
+	'\t\t<widget source="session.CurrentService" render="Label" position="540,20" size="670,56" font="Regular;28" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="right" valign="center" noWrap="1"><convert type="ServiceName">Name</convert></widget>\n'
+	'\t\t<eLabel position="30,88" size="1180,1" backgroundColor="line" zPosition="-9"/>\n' + "\n".join(_br) + '\n'
+	'\t\t<eLabel position="30,692" size="1180,1" backgroundColor="line" zPosition="-9"/>\n'
+	'\t\t<eLabel text="الأصفر: ترتيب قنواتك بالجودة   ·   بيتحدث كل ثانية   ·   OK / EXIT للإغلاق" position="30,700" size="1180,40" font="Regular;22" foregroundColor="fgMute" backgroundColor="bg" transparent="1" halign="center" valign="center"/>\n'
 	'\t</screen>')
 
 # ======================================================================

@@ -109,8 +109,8 @@ def codeWhere(frame, depth=40):
 					return plugin           # the plugin's own code is the innermost
 		if inner is None:
 			inner = "%s:%d" % (name, f.f_lineno)
-			if name in ("StartEnigma.py", "mytest.py") and f.f_code.co_name in ("runMainloop", "runReactor", "<module>"):
-				return "C++"
+			if name in ("StartEnigma.py", "mytest.py", "e2reactor.py") or f.f_code.co_name in ("runMainloop", "runReactor"):
+				return "C++"             # the main loop itself: enigma2's own work (zap, drawing, EPG)
 		f = f.f_back
 		n += 1
 	if inner is None:
