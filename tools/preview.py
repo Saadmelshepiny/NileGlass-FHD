@@ -1156,3 +1156,29 @@ for _n in filter(None, os.environ.get("NG_EXTRA", "").split(",")):
 	_d.update({"Title|@Label": _n, "key_red|@Label": "إلغاء", "key_green|@Label": "حفظ", "key_red|": "إلغاء", "key_green|": "حفظ",
 		"description|": "وصف العنصر المختار يظهر هنا.", "introduction|": "اضغط OK لتعديل الإعدادات.", "status|": "جاري التحديث…"})
 	_render(_n, _d, bg, _ex)
+
+
+# ---- home screen (3.5)
+HOME_ROWS = [("بحث في كل حاجة", "قنوات، برامج الدليل، تسجيلات، إضافات", ""), ("", "", "مقترح دلوقتي  (اللي بتتفرج عليه عادة الساعة دي)"),
+	("MBC MASR HD", "مسلسل الاختيار  ·  باقي 34 د", ""), ("ON Sport HD", "الدوري المصري: الأهلي × الزمالك  ·  باقي 70 د", ""),
+	("", "", "كمّل اللي كنت بتشوفه"), ("فيلم الممر", "وقفت عند 1 س 12 د  ·  20/11", ""), ("", "", "الليلة  (أفلام وماتشات)"),
+	("Inception", "22:00  ·  MBC 2", ""), ("", "", "إضافاتك"), ("SaadEPG", "فتحتها 41 مرة", "")]
+
+
+def homeList(canvas, el):
+	x, y = xy(el.get("position")); w, h = xy(el.get("size"))
+	for i, (a, b, hd) in enumerate(HOME_ROWS):
+		ry = y + i * 78
+		if ry + 78 > y + h:
+			break
+		if i == 2:
+			canvas.alpha_composite(Image.new("RGBA", (w, 78), col("bgSel")), (x, ry))
+		if hd:
+			drawText(canvas, ET.Element("x", {"font": "Medium;30", "foregroundColor": "#2f9cff", "valign": "center", "halign": "left"}), hd, (x + 14, ry), (w - 20, 78))
+			continue
+		drawText(canvas, ET.Element("x", {"font": "Medium;30", "foregroundColor": "white", "valign": "center", "halign": "left"}), a, (x + 24, ry + 4), (w - 40, 40))
+		drawText(canvas, ET.Element("x", {"font": "Regular;24", "foregroundColor": "white" if i == 2 else "#9aa3ae", "valign": "center", "halign": "left"}), b, (x + 24, ry + 46), (w - 40, 30))
+
+
+render("NileGlassHome", dict(common, **{"Title|@Label": "الرئيسية", "week|": "مشاهدتك الأسبوع ده: 21 س 40 د", "key_red|": "إغلاق", "key_green|": "بحث", "key_yellow|": "الليلة", "key_blue|": "مركز الإيمو",
+	"global.CurrentTime|NGWeather:temp": "18°", "global.CurrentTime|NGWeather:desc": "صافي", "global.CurrentTime|NGWeather:city": "القاهرة"}), bg, {"list": homeList})

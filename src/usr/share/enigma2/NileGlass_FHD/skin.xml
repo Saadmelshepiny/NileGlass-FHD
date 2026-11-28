@@ -2265,6 +2265,27 @@
 		<panel name="NG_Frame"/>
 		<widget source="list" render="Listbox" position="80,150" size="1760,760" backgroundColor="bg" foregroundColor="fg" foregroundColorSelected="white" backgroundColorSelected="bgSel" scrollbarMode="showOnDemand" scrollbarWidth="6" scrollbarSliderForegroundColor="accent" transparent="1"><convert type="TemplatedMultiContent">{"template": [MultiContentEntryText(pos=(14, 0), size=(1720, 40), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=0)], "fonts": [gFont("Regular", 28)], "itemHeight": 40}</convert></widget>
 	</screen>
+	<screen name="NileGlassHome" position="0,0" size="1920,1080" backgroundColor="transparent" flags="wfNoBorder">
+		<panel name="NG_Frame"/>
+		<widget source="list" render="Listbox" position="80,146" size="1100,780" backgroundColor="bg" foregroundColor="fg" foregroundColorSelected="white" backgroundColorSelected="bgSel" scrollbarMode="showOnDemand" scrollbarWidth="6" scrollbarSliderForegroundColor="accent" transparent="1"><convert type="TemplatedMultiContent">{"template": [MultiContentEntryText(pos=(14, 0), size=(1080, 78), font=2, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=2, color="#2f9cff", color_sel="#2f9cff"), MultiContentEntryText(pos=(24, 4), size=(1060, 40), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=0), MultiContentEntryText(pos=(24, 46), size=(1060, 30), font=1, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=1, color="#9aa3ae", color_sel="#ffffff")], "fonts": [gFont("Medium", 30), gFont("Regular", 24), gFont("Medium", 30)], "itemHeight": 78}</convert></widget>
+		<eLabel position="1210,146" size="630,780" backgroundColor="bgCard" zPosition="-5"/>
+		<widget source="global.CurrentTime" render="Label" position="1240,170" size="570,120" font="Medium;96" foregroundColor="fg" backgroundColor="bgCard" transparent="1" halign="left" valign="center" noWrap="1"><convert type="ClockToText">Format:%H:%M</convert></widget>
+		<widget source="global.CurrentTime" render="Label" position="1240,300" size="570,44" font="Medium;32" foregroundColor="gold" backgroundColor="bgCard" transparent="1" halign="left" valign="center" noWrap="1"><convert type="NGDate">{A} {d} {B}</convert></widget>
+		<widget source="global.CurrentTime" render="Label" position="1240,348" size="570,40" font="Regular;28" foregroundColor="fgDim" backgroundColor="bgCard" transparent="1" halign="left" valign="center" noWrap="1"><convert type="NGHijri"></convert></widget>
+		<eLabel position="1240,410" size="570,1" backgroundColor="line"/>
+		<widget source="global.CurrentTime" render="NGWeatherIcon" position="1240,430" size="96,96" alphatest="blend"/>
+		<widget source="global.CurrentTime" render="Label" position="1350,430" size="460,60" font="Medium;48" foregroundColor="fg" backgroundColor="bgCard" transparent="1" halign="left" valign="center" noWrap="1"><convert type="NGWeather">temp</convert></widget>
+		<widget source="global.CurrentTime" render="Label" position="1350,490" size="460,40" font="Regular;26" foregroundColor="fgDim" backgroundColor="bgCard" transparent="1" halign="left" valign="center" noWrap="1"><convert type="NGWeather">desc</convert></widget>
+		<widget source="global.CurrentTime" render="Label" position="1240,540" size="570,40" font="Regular;26" foregroundColor="fgDim" backgroundColor="bgCard" transparent="1" halign="left" valign="center" noWrap="1"><convert type="NGWeather">city</convert></widget>
+		<eLabel position="1240,600" size="570,1" backgroundColor="line"/>
+		<widget name="week" position="1240,620" size="570,44" font="Regular;26" foregroundColor="accent" backgroundColor="bgCard" transparent="1" halign="left" valign="center"/>
+		<eLabel text="OK: تشغيل أو فتح   ·   الأخضر: بحث" position="1240,860" size="570,40" font="Regular;22" foregroundColor="fgMute" backgroundColor="bgCard" transparent="1" halign="left" valign="center"/>
+	</screen>
+	<screen name="NileGlassSearch" position="0,0" size="1920,1080" backgroundColor="transparent" flags="wfNoBorder">
+		<panel name="NG_Frame"/>
+		<widget name="info" position="80,140" size="1760,40" font="Regular;26" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="left" valign="center"/>
+		<widget source="list" render="Listbox" position="80,186" size="1760,740" backgroundColor="bg" foregroundColor="fg" foregroundColorSelected="white" backgroundColorSelected="bgSel" scrollbarMode="showOnDemand" scrollbarWidth="6" scrollbarSliderForegroundColor="accent" transparent="1"><convert type="TemplatedMultiContent">{"template": [MultiContentEntryText(pos=(14, 0), size=(1740, 78), font=2, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=2, color="#2f9cff", color_sel="#2f9cff"), MultiContentEntryText(pos=(24, 4), size=(1720, 40), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=0), MultiContentEntryText(pos=(24, 46), size=(1720, 30), font=1, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=1, color="#9aa3ae", color_sel="#ffffff")], "fonts": [gFont("Medium", 30), gFont("Regular", 24), gFont("Medium", 30)], "itemHeight": 78}</convert></widget>
+	</screen>
 	<!-- NG_POPUPS_END -->
 
 					<screen name="ExtensionsList" position="40,center" size="1590,800" backgroundColor="transparent" flags="wfNoBorder">

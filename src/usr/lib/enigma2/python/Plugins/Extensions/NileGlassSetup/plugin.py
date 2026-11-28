@@ -1467,6 +1467,23 @@ def openReaders(session, **kwargs):
 		session.open(MessageBox, str(err), MessageBox.TYPE_ERROR, timeout=8)
 
 
+def openHome(session, **kwargs):
+	try:
+		from .home import NileGlassHome
+		session.open(NileGlassHome)
+	except Exception as err:
+		print("[NileGlass] home:", err)
+		session.open(MessageBox, str(err), MessageBox.TYPE_ERROR, timeout=8)
+
+
+def openSearchAll(session, **kwargs):
+	try:
+		from .home import openSearch
+		openSearch(session)
+	except Exception as err:
+		print("[NileGlass] search:", err)
+
+
 def openCamCenter(session, **kwargs):
 	try:
 		from .camcenter import NileGlassCamCenter
@@ -1497,6 +1514,9 @@ def Plugins(**kwargs):
 		PluginDescriptor(name=T("Coming up (posters)", "البرامج القادمة (بوسترات)"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openUpcoming),
 		PluginDescriptor(name=T("Film page (now)", "صفحة الفيلم (الشغال دلوقتي)"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openFilm),
 		PluginDescriptor(name=T("Switch softcam", "تبديل الإيمو"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openCamBar),
+		PluginDescriptor(name=T("Home (NileGlass)", "الرئيسية (NileGlass)"), description=T("What you usually watch now, continue watching, tonight, your plugins", "اللي بتتفرج عليه عادة دلوقتي، كمّل اللي كنت بتشوفه، الليلة، إضافاتك"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="home.png", fnc=openHome),
+		PluginDescriptor(name=T("Home (NileGlass)", "الرئيسية (NileGlass)"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openHome),
+		PluginDescriptor(name=T("Search everything", "بحث في كل حاجة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openSearchAll),
 		PluginDescriptor(name=T("Emu center", "مركز الإيمو"), description=T("OSCam / NCam: readers, live status, log, CCcam.cfg import", "OSCam و NCam: السطور، الحالة المباشرة، السجل، تحويل CCcam.cfg"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="emu.png", fnc=openCamCenter),
 		PluginDescriptor(name=T("Emu center", "مركز الإيمو"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openCamCenter),
 		PluginDescriptor(name=T("Emu readers / lines", "سطور وريدرات الإيمو"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openReaders),

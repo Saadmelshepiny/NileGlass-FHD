@@ -72,6 +72,16 @@ def add(ref, seconds=60, crypted=False, now=None):
 	day = _today(now)
 	bucket = d["days"].setdefault(day, {})
 	bucket[k] = bucket.get(k, 0) + seconds
+	# by hour of the day (what you usually watch at this time); a slow fade keeps it current
+	hour = str(time.localtime(now or time.time()).tm_hour)
+	hb = d.setdefault("hours", {}).setdefault(hour, {})
+	hb[k] = hb.get(k, 0) + seconds
+	if len(hb) > 30:
+		for old, _v in sorted(hb.items(), key=lambda kv: kv[1])[:len(hb) - 30]:
+			del hb[old]
+	if sum(hb.values()) > 40 * 3600:
+		for kk in list(hb):
+			hb[kk] = hb[kk] * 3 // 4
 	if crypted:
 		lst = d["crypt"].setdefault(day, [])
 		if k not in lst:
@@ -106,6 +116,30 @@ def ranking(now=None):
 	r = [k for k, s in sorted(tot.items(), key=lambda x: -x[1]) if s >= 600]
 	_rankCache = (t, r)
 	return r
+
+
+def usualNow(now=None, limit=5):
+	"""channel keys you usually watch around this hour (this hour counts double), most first"""
+	h = time.localtime(now or time.time()).tm_hour
+	hours = load().get("hours", {})
+	tot = {}
+	for off, w in ((0, 2), (-1, 1), (1, 1)):
+		for k, s in hours.get(str((h + off) % 24), {}).items():
+			tot[k] = tot.get(k, 0) + s * w
+	return [k for k, s in sorted(tot.items(), key=lambda kv: -kv[1]) if s >= 900][:limit]
+
+
+def weekTotal(now=None):
+	d = load()
+	since = _today((now or time.time()) - 6 * 86400)
+	return sum(sum(v.values()) for day, v in d["days"].items() if day >= since)
+
+
+def refOf(k):
+	"""a channel key back to a service reference (DVB only)"""
+	if not k or "/" in k or k.count(":") != 4:
+		return None
+	return "1:0:%s:0:0:0:" % k
 
 
 def cryptToday():

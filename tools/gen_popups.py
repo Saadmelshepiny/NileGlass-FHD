@@ -519,6 +519,31 @@ _tl = ['<widget source="list" render="Listbox" position="80,150" size="1760,760"
 	'"fonts": [gFont("Regular", 28)], "itemHeight": 40}</convert></widget>']
 screens.append(full("NileGlassLines", _tl))
 
+# ---- home screen and search (NileGlassSetup/home.py): parts with titles, the cursor skips the titles
+_HROWS = ('<convert type="TemplatedMultiContent">{"template": ['
+	'MultiContentEntryText(pos=(14, 0), size=(%d, 78), font=2, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=2, color="#2f9cff", color_sel="#2f9cff"), '
+	'MultiContentEntryText(pos=(24, 4), size=(%d, 40), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=0), '
+	'MultiContentEntryText(pos=(24, 46), size=(%d, 30), font=1, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=1, color="#9aa3ae", color_sel="#ffffff")], '
+	'"fonts": [gFont("Medium", 30), gFont("Regular", 24), gFont("Medium", 30)], "itemHeight": 78}</convert></widget>')
+_GT = '<widget source="global.CurrentTime" render="%s" position="%d,%d" size="%d,%d" font="%s" foregroundColor="%s" backgroundColor="bgCard" transparent="1" halign="%s" valign="center" noWrap="1">%s</widget>'
+_hm = ['<widget source="list" render="Listbox" position="80,146" size="1100,780" %s>' % LISTATTR + _HROWS % (1080, 1060, 1060),
+	card(1210, 146, 630, 780),
+	_GT % ("Label", 1240, 170, 570, 120, "Medium;96", "fg", "left", '<convert type="ClockToText">Format:%H:%M</convert>'),
+	_GT % ("Label", 1240, 300, 570, 44, "Medium;32", "gold", "left", '<convert type="NGDate">{A} {d} {B}</convert>'),
+	_GT % ("Label", 1240, 348, 570, 40, "Regular;28", "fgDim", "left", '<convert type="NGHijri"></convert>'),
+	'<eLabel position="1240,410" size="570,1" backgroundColor="line"/>',
+	'<widget source="global.CurrentTime" render="NGWeatherIcon" position="1240,430" size="96,96" alphatest="blend"/>',
+	_GT % ("Label", 1350, 430, 460, 60, "Medium;48", "fg", "left", '<convert type="NGWeather">temp</convert>'),
+	_GT % ("Label", 1350, 490, 460, 40, "Regular;26", "fgDim", "left", '<convert type="NGWeather">desc</convert>'),
+	_GT % ("Label", 1240, 540, 570, 40, "Regular;26", "fgDim", "left", '<convert type="NGWeather">city</convert>'),
+	'<eLabel position="1240,600" size="570,1" backgroundColor="line"/>',
+	lab("week", 1240, 620, 570, 44, "Regular;26", "accent", "bgCard"),
+	'<eLabel text="OK: تشغيل أو فتح   ·   الأخضر: بحث" position="1240,860" size="570,40" font="Regular;22" foregroundColor="fgMute" backgroundColor="bgCard" transparent="1" halign="left" valign="center"/>']
+screens.append(full("NileGlassHome", _hm))
+_se = [lab("info", 80, 140, 1760, 40, "Regular;26", "gold"),
+	'<widget source="list" render="Listbox" position="80,186" size="1760,740" %s>' % LISTATTR + _HROWS % (1740, 1720, 1720)]
+screens.append(full("NileGlassSearch", _se))
+
 
 # ---- bitrate viewer (NileGlassSetup/cambar.py): Mb/s, quality, last minute, this channel's usual
 def _bw(conv, x, y, w, h, font, color, extra='halign="left" valign="center"'):
