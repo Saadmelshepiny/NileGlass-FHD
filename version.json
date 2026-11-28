@@ -1,12 +1,12 @@
 {
-  "version": "3.5.1",
-  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.1_all.ipk",
-  "sha256": "bb765c425740bb09d2f22346cc9f6fb5b8ed7622b298c8c75f6672bc1229d4a6",
-  "notes_ar": "الإنفوبار: معدل البت بس من غير كلمة الجودة (ممتاز/كويس/ضعيف)، والحكم على الجودة فاضل في شاشة معدل البت",
-  "notes_en": "Infobar shows the bitrate only (no quality word); the verdict stays in the bitrate screen",
+  "version": "3.5.2",
+  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.2_all.ipk",
+  "sha256": "b510fdf083ecd7d15923f94f3aa36ca97ef261f1b00aef211da9b11e38cd57b1",
+  "notes_ar": "تصليح كراش: إعداد الأزرار (Button setup) - لما تختار وظيفة للزرار وتحفظ بالأخضر الجهاز كان بيقف (eFatal unbindAction)",
+  "notes_en": "Fix: the receiver stopped when saving with green in Button setup (eFatal unbindAction)",
   "previous": {
-    "version": "3.5.0",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.0_all.ipk",
-    "sha256": "db7a5908e66e60edfdc68ea64cb6222756e9a887fb0e4af03c229ecc05027e4c"
+    "version": "3.5.1",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.5.1_all.ipk",
+    "sha256": "bb765c425740bb09d2f22346cc9f6fb5b8ed7622b298c8c75f6672bc1229d4a6"
   }
 }

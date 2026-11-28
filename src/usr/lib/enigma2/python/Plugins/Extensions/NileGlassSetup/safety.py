@@ -87,6 +87,12 @@ def patchActionMap():
 	ActionMap.doBind = doBind
 	ActionMap.doUnbind = doUnbind
 	ActionMap._ngSafeBind = True
+	try:      # the global key map was bound at start, before this patch: remember with what
+		from GlobalActions import globalActionMap
+		if globalActionMap.bound and getattr(globalActionMap, "_ngBoundWith", None) is None:
+			globalActionMap._ngBoundWith = [(c, globalActionMap.action) for c in globalActionMap.contexts]
+	except Exception as err:
+		_log("global key map: %s" % err)
 
 
 def patchButtonSetup(bs):
@@ -95,8 +101,8 @@ def patchButtonSetup(bs):
 	replaced that key map, unbinding it stops the receiver.  Here the global
 	keys are silenced by emptying their action table instead - same effect,
 	nothing is unbound - and restored when the screen closes."""
-	cls = getattr(bs, "ButtonSetup", None)
-	if cls is None or getattr(cls, "_ngSafeKeys", False):
+	classes = [c for c in (getattr(bs, "ButtonSetup", None), getattr(bs, "ButtonSetupSelect", None)) if c is not None and not getattr(c, "_ngSafeKeys", False)]
+	if not classes:
 		return
 	from enigma import eActionMap
 
@@ -120,9 +126,12 @@ def patchButtonSetup(bs):
 		p.bindKey("keymap.xml", "generic", 108, 5, "ListboxActions", "moveDown")
 		p.bindKey("keymap.xml", "generic", 105, 5, "ListboxActions", "pageUp")
 		p.bindKey("keymap.xml", "generic", 106, 5, "ListboxActions", "pageDown")
-	cls.disableKeyMap = disableKeyMap
-	cls.enableKeyMap = enableKeyMap
-	cls._ngSafeKeys = True
+	# both screens: the list of buttons, and the one where a function is chosen and saved
+	# with green (it switched the global keys on and off itself - 3.5.1 crash on green)
+	for cls in classes:
+		cls.disableKeyMap = disableKeyMap
+		cls.enableKeyMap = enableKeyMap
+		cls._ngSafeKeys = True
 
 
 def patchExtensions():
