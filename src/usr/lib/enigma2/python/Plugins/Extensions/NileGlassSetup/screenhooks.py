@@ -3,24 +3,19 @@
 #   * package list (Plugins > download / remove): "ng_sel", the package under the cursor
 #   * Blue Panel: left / right pick the next / previous emu (round), "ng_emupos" says
 #     which one of how many; OK starts it as before (the image's own code)
-# Installed once at GUI start; a screen that fails here still opens as usual.
+# Installed once at GUI start, each behind a fuse (Components/NileGlassFuse.py): an
+# addition that fails, or whose screen then does not open, is left out from then on.
+
+
+from Components import NileGlassFuse as Fuse
 
 
 def _addSelection(cls, listName="list", name="ng_sel"):
-	if getattr(cls, "_ngSel", False):
-		return
-	orig = cls.__init__
-
-	def __init__(self, *args, **kwargs):
-		orig(self, *args, **kwargs)
-		try:
-			from Components.Sources.NGSelection import NGSelection
-			if name not in self:
-				self[name] = NGSelection(self[listName])
-		except Exception as err:
-			print("[NileGlass] screen hook:", err)
-	cls.__init__ = __init__
-	cls._ngSel = True
+	def extra(self):
+		from Components.Sources.NGSelection import NGSelection
+		if name not in self:
+			self[name] = NGSelection(self[listName])
+	Fuse.hook(cls, "قائمة الحزم (%s)" % cls.__name__, extra)
 
 
 def emuMove(screen, step):
@@ -56,28 +51,19 @@ def emuPos(screen):
 
 
 def _addEmuSwitch(cls):
-	if getattr(cls, "_ngEmu", False):
-		return
-	orig = cls.__init__
-
-	def __init__(self, *args, **kwargs):
-		orig(self, *args, **kwargs)
-		try:
-			from Components.ActionMap import ActionMap
-			from Components.Label import Label
-			self["ng_emupos"] = Label("")
-			self["ng_emuname"] = Label("")
-			self["ng_emuActions"] = ActionMap(["DirectionActions"], {
-				"left": lambda: emuMove(self, -1),
-				"right": lambda: emuMove(self, 1),
-			}, -2)
-			# onShow, never onLayoutFinish: enigma2 exec()s anything there that is
-			# not a bound method, and the screen then does not open at all
-			self.onShow.append(lambda: emuPos(self))
-		except Exception as err:
-			print("[NileGlass] blue panel hook:", err)
-	cls.__init__ = __init__
-	cls._ngEmu = True
+	def extra(self):
+		from Components.ActionMap import ActionMap
+		from Components.Label import Label
+		self["ng_emupos"] = Label("")
+		self["ng_emuname"] = Label("")
+		self["ng_emuActions"] = ActionMap(["DirectionActions"], {
+			"left": lambda: emuMove(self, -1),
+			"right": lambda: emuMove(self, 1),
+		}, -2)
+		# onShow, never onLayoutFinish: enigma2 exec()s anything there that is
+		# not a bound method, and the screen then does not open at all
+		self.onShow.append(lambda: emuPos(self))
+	Fuse.hook(cls, "اللوحة الزرقاء (تبديل الإيمو)", extra)
 
 
 def install():

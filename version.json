@@ -1,12 +1,12 @@
 {
-  "version": "3.7.0",
-  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.7.0_all.ipk",
-  "sha256": "1887326177baf7c747776dcae701bda4ad86ae900eec319dd9433d859615cf5d",
-  "notes_ar": "لقطة الشاشة وتسجيلها: صورة واحدة أو لحد 10 صور (PNG بأعلى جودة)، فيديو القناة 10 ثواني لحد دقيقة (جودة البث الأصلية بالصوت)، فيديو الشاشة كلها بالقوائم (MP4 لو ffmpeg متسطب) - من قايمة الأزرق، وتقدر تربطهم بزرار من إعداد الأزرار",
-  "notes_en": "Screenshots (1-10 PNG) and screen videos (channel 10-60 s in broadcast quality, or the whole screen with menus as MP4)",
+  "version": "4.0.0",
+  "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.0.0_all.ipk",
+  "sha256": "6d1e370e719b79c33d0026f643ecc94b8f4d84a5e7ba876a74bced863d5261d7",
+  "notes_ar": "نسخة الثبات: تصليح كراش عند قفل شاشة أفلام الليلة وشاشة تعديل الريدر - فيوز لإضافات السكين على شاشات الصورة - فحص ذاتي لملفات السكين واختبار كل الشاشات - حماية بعد التحديث ومن تكرار وقوع الواجهة - ملف تشخيص واحد - كشف حساب الإضافات - قايمة الشاشات اللي لسه بشكلها القديم - قناتين للتحديث (ثابتة وتجريبية)",
+  "notes_en": "Stability release: crash fixes (Tonight / reader editor on close), fuses for hooks, self test, post-update and restart-loop guards, diagnosis file, plugin report, unskinned inventory, stable/beta channels",
   "previous": {
-    "version": "3.6.0",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.6.0_all.ipk",
-    "sha256": "5936177ba6da813d49891892485f342e3345736b237ab4480711ef5c25dfc7ec"
+    "version": "3.7.0",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.7.0_all.ipk",
+    "sha256": "1887326177baf7c747776dcae701bda4ad86ae900eec319dd9433d859615cf5d"
   }
 }

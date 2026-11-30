@@ -1030,14 +1030,14 @@ class NileGlassReaderEdit(ConfigListScreen, Screen):
 		self["footnote"] = Label("")
 		self.isNew = isNew
 		self.orig = {}
-		self.items = []
+		self.fields = []
 		self.removed = set()
 		values = dict(fields)
 		order = [k for k in MAIN_FIELDS if k in values] + [k for k, _v in fields if k not in MAIN_FIELDS]
 		for key in order:
 			value = values.get(key, "")
 			self.orig[key] = value
-			self.items.append((key, self.element(key, value)))
+			self.fields.append((key, self.element(key, value)))
 		ConfigListScreen.__init__(self, self.entries(), session=session, fullUI=True,
 			yellow_button={"text": "إضافة حقل", "function": self.addField},
 			blue_button={"text": "حذف الحقل", "function": self.removeField})
@@ -1047,7 +1047,7 @@ class NileGlassReaderEdit(ConfigListScreen, Screen):
 			self["editConfigActions"].setEnabled(True)    # number keys type into the field
 		except Exception:
 			pass
-		log("edit screen", title, len(self.items))
+		log("edit screen", title, len(self.fields))
 
 	@staticmethod
 	def element(key, value):
@@ -1059,15 +1059,15 @@ class NileGlassReaderEdit(ConfigListScreen, Screen):
 		return ConfigText(default=value, fixed_size=False, visible_width=40)
 
 	def entries(self):
-		return [getConfigListEntry(FIELD_NAMES.get(k, k), el) for k, el in self.items]
+		return [getConfigListEntry(FIELD_NAMES.get(k, k), el) for k, el in self.fields]
 
 	def refresh(self, index=None):
 		self["config"].list = self.entries()
 		if index is not None:
-			self["config"].setCurrentIndex(max(0, min(index, len(self.items) - 1)))
+			self["config"].setCurrentIndex(max(0, min(index, len(self.fields) - 1)))
 
 	def addField(self):
-		have = {k for k, _el in self.items}
+		have = {k for k, _el in self.fields}
 		lst = [(k, k) for k in COMMON_FIELDS if k not in have] + [("اسم تاني ...", None)]
 		self.session.openWithCallback(self.gotField, ChoiceBox, title="إضافة حقل للريدر", list=lst)
 
@@ -1084,23 +1084,23 @@ class NileGlassReaderEdit(ConfigListScreen, Screen):
 		name = re.sub(r"[^A-Za-z0-9_\-]", "", name.strip().lower())
 		if not name:
 			return
-		if any(k == name for k, _el in self.items):
-			self.refresh([k for k, _el in self.items].index(name))
+		if any(k == name for k, _el in self.fields):
+			self.refresh([k for k, _el in self.fields].index(name))
 			return
 		self.removed.discard(name)
-		self.items.append((name, self.element(name, "")))
-		self.refresh(len(self.items) - 1)
+		self.fields.append((name, self.element(name, "")))
+		self.refresh(len(self.fields) - 1)
 		log("edit screen add field", name)
 
 	def removeField(self):
 		i = self["config"].getCurrentIndex()
-		if i is None or not 0 <= i < len(self.items):
+		if i is None or not 0 <= i < len(self.fields):
 			return
-		key = self.items[i][0]
+		key = self.fields[i][0]
 		if key in ("label", "protocol", "device"):
 			self.session.open(MessageBox, "الحقل «%s» أساسي ومينفعش يتشال." % key, MessageBox.TYPE_INFO, timeout=5)
 			return
-		del self.items[i]
+		del self.fields[i]
 		if key in self.orig:
 			self.removed.add(key)
 		self.refresh(i)
@@ -1113,9 +1113,9 @@ class NileGlassReaderEdit(ConfigListScreen, Screen):
 
 	def keySave(self):
 		if self.isNew:
-			result = {k: self.valueOf(k, el) for k, el in self.items}
+			result = {k: self.valueOf(k, el) for k, el in self.fields}
 		else:
-			result = {k: self.valueOf(k, el) for k, el in self.items if self.valueOf(k, el) != self.orig.get(k, "").strip()}
+			result = {k: self.valueOf(k, el) for k, el in self.fields if self.valueOf(k, el) != self.orig.get(k, "").strip()}
 			for k in self.removed:
 				result[k] = ""          # empty = the line is removed (asked again before writing)
 		log("edit screen save", sorted(result))

@@ -162,6 +162,7 @@ check("cam bar MENU opens the emu center", "from .camcenter import NileGlassCamC
 src = open(os.path.join(pkg.__path__[0], "camcenter.py"), encoding="utf-8").read()
 check("the center never writes an emu file", "open(" not in src.replace('open(p, errors="replace")', "").replace('open(conf, errors="replace")', "").replace('open(path, "rb")', "").replace('open(self.path, encoding="utf-8", errors="replace")', "").replace("self.session.open(", ""), [l for l in src.splitlines() if "open(" in l and "session.open" not in l])
 # ---- Blue Panel: left / right move round the installed emus
+sys.modules["Components"].NileGlassFuse = sys.modules["Components.NileGlassFuse"] = types.SimpleNamespace(hook=lambda *a: None)
 spec = importlib.util.spec_from_file_location("ngs.screenhooks", os.path.join(pkg.__path__[0], "screenhooks.py"))
 H = importlib.util.module_from_spec(spec); spec.loader.exec_module(H)
 class ML:
@@ -180,6 +181,6 @@ H.emuMove(bp, -1)
 bp["list"].list = ["OSCam"]; H.emuMove(bp, 1); H.emuPos(bp)
 check("one emu: nothing moves", bp["list"].i == 2 and bp["ng_emupos"].text == "إيمو واحد مثبت")
 hs = open(os.path.join(pkg.__path__[0], "screenhooks.py"), encoding="utf-8").read()
-check("hook on the Blue Panel, above its own keys", "_addEmuSwitch(DeliteBluePanel)" in hs and "}, -2)" in hs)
+check("hook on the Blue Panel, above its own keys, behind a fuse", "_addEmuSwitch(DeliteBluePanel)" in hs and "}, -2)" in hs and "Fuse.hook(cls" in hs)
 print("\n%d failed" % len(fails) if fails else "\nall passed")
 sys.exit(1 if fails else 0)

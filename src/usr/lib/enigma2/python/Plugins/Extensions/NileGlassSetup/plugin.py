@@ -107,6 +107,7 @@ enabled = {weather_enabled}
 
 [update]
 auto = {update_auto}
+channel = {update_channel}
 
 [extras]
 hijri = {hijri}
@@ -118,6 +119,7 @@ bitrate_memory = {bitrate_memory}
 bitrate_alert = {bitrate_alert}
 studio = {studio}
 line_alert = {line_alert}
+auto_safe = {auto_safe}
 lcd = {lcd}
 lcd_prev = {lcd_prev}
 
@@ -376,6 +378,9 @@ class NileGlassSetup(Setup):
 		self.city = NoSave(ConfigText(default=confGet("weather", "city", "Alexandria"), fixed_size=False, visible_width=30))
 		self.units = NoSave(ConfigSelection(default=confGet("weather", "units", "C").upper()[:1] or "C", choices=[("C", "°C"), ("F", "°F")]))
 		self.updateAuto = NoSave(ConfigYesNo(default=confBool("update", "auto", True)))
+		self.updateChannel = NoSave(ConfigSelection(default="beta" if confGet("update", "channel", "stable") == "beta" else "stable",
+			choices=[("stable", T("Stable (tried for some days)", "الثابتة (متجربة كام يوم)")), ("beta", T("Beta (the newest first)", "التجريبية (الجديد أول بأول)"))]))
+		self.autoSafe = NoSave(ConfigYesNo(default=confBool("extras", "auto_safe", False)))
 		# --- extras
 		self.hijri = NoSave(ConfigYesNo(default=confBool("extras", "hijri", True)))
 		try:
@@ -581,6 +586,8 @@ class NileGlassSetup(Setup):
 				]
 		items += [
 			(T("— Updates —", "— التحديثات —"),),
+			(i + T("Update channel", "قناة التحديث"), self.updateChannel, T("Stable: versions that ran for some days without trouble. Beta: every new version as soon as it is out.", "الثابتة: نسخ اشتغلت كام يوم من غير مشاكل. التجريبية: كل نسخة جديدة أول ما تنزل.")),
+			(i + T("Automatic safe mode in a restart loop", "وضع آمن تلقائي لو الواجهة بتقع وتقوم"), self.autoSafe, T("Only this the skin may do without asking, and only when you switch it on: when the GUI started 3 times in 5 minutes it turns on lite mode with the default font. Off: you only get a notice.", "دي الحاجة الوحيدة اللي السكين يعملها من غير سؤال، ولو شغّلتها إنت بس: لو الواجهة اشتغلت 3 مرات في 5 دقايق يشغّل الوضع الخفيف والخط الافتراضي. مقفولة: بيجيلك إشعار بس.")),
 			(i + T("Check for updates daily", "التحقق من التحديثات يوميًا"), self.updateAuto, T("Installed version: %s. Updates come from GitHub; your settings are kept.", "النسخة المثبتة: %s. التحديثات من GitHub وإعداداتك لا تتغير.") % (updater.installedVersion() if updater else "?")),
 		]
 		self["config"].list = items
@@ -679,6 +686,8 @@ class NileGlassSetup(Setup):
 			"units": self.units.value,
 			"weather_enabled": 1 if self.weather.value else 0,
 			"update_auto": 1 if self.updateAuto.value else 0,
+			"update_channel": self.updateChannel.value,
+			"auto_safe": 1 if self.autoSafe.value else 0,
 			"infobar": self.infobar.value,
 			"accent": self.accent.value,
 			"transparency": self.transparency.value,
@@ -878,6 +887,10 @@ class NileGlassSetup(Setup):
 		items = [
 			(T("Skin doctor (check and fix)", "طبيب السكين (فحص وإصلاح)"), "doctor"),
 			(T("Skin Studio (change the look from a phone)", "استوديو السكين (غيّر الشكل من الموبايل)"), "studio"),
+			(T("Test all the skin's screens", "اختبر كل شاشات السكين"), "testscreens"),
+			(T("Diagnosis file (to send)", "ملف التشخيص (للإرسال)"), "diag"),
+			(T("Plugins report (who holds the GUI)", "كشف حساب الإضافات (مين بيوقّف الواجهة)"), "plugcard"),
+			(T("Screens the skin does not draw yet", "شاشات السكين لسه مش بيرسمها"), "unskinned"),
 			(T("Emu center (OSCam / NCam)", "مركز الإيمو (OSCam / NCam)"), "emu"),
 			(T("Check for updates", "التحقق من التحديثات"), "update"),
 			(T("Download posters of the bouquets now", "تحميل بوسترات الباقات الآن"), "prefetch"),
@@ -963,6 +976,22 @@ class NileGlassSetup(Setup):
 			openDoctor(self.session)
 		elif action == "studio":
 			self.session.open(MessageBox, studioHelp(), MessageBox.TYPE_INFO)
+		elif action == "testscreens":
+			self.session.openWithCallback(lambda yes: yes and runScreenTest(self.session), MessageBox,
+				T("Each of the skin's screens opens for half a second and closes, then you get the result. Start?", "كل شاشة من شاشات السكين هتتفتح نص ثانية وتتقفل، وبعدها تطلعلك النتيجة. نبدأ؟"), MessageBox.TYPE_YESNO)
+		elif action == "diag":
+			makeDiag(self.session)
+		elif action == "plugcard":
+			from .selfcheck import pluginCardText
+			from .textlines import NileGlassLines
+			self.session.open(NileGlassLines, "\n".join(pluginCardText()), "كشف حساب الإضافات")
+		elif action == "unskinned":
+			from .selfcheck import unskinned, flush
+			from .textlines import NileGlassLines
+			flush()
+			rows = unskinned(120)
+			text = "\n".join(["الشاشات اللي اتفتحت بشكلها القديم (عدد المرات  ·  الشاشة  ·  الإضافة):", ""] + ["%5d   %s" % (n, k) for k, n in rows]) if rows else "لسه مفيش حاجة متسجلة. القايمة بتتملى وأنت بتستخدم الجهاز."
+			self.session.open(NileGlassLines, text, "شاشات بشكلها القديم")
 		elif action == "emu":
 			openCamCenter(self.session)
 		elif action == "crashes":
@@ -1031,6 +1060,52 @@ class NileGlassSetup(Setup):
 						removed += len([n for n in os.listdir(sd) if n.endswith((".jpg", ".json"))])
 						shutil.rmtree(sd, ignore_errors=True)
 		self.session.open(MessageBox, T("Cleared (%d files). Restart the GUI to start fresh.", "تم المسح (%d ملف). أعد تشغيل الواجهة للبدء من جديد.") % removed, MessageBox.TYPE_INFO, timeout=6)
+
+
+def runScreenTest(session):
+	from .selfcheck import testScreens
+	from .textlines import NileGlassLines
+
+	def done(results):
+		bad = [r for r in results if r[1]]
+		lines = ["اتفتح %d من %d شاشة من غير مشاكل." % (len(results) - len(bad), len(results)), ""]
+		lines += ["%s   %s" % ("تمام " if not err else "مشكلة", label) + (("   ·   " + err) if err else "") for label, err in results]
+		session.open(NileGlassLines, "\n".join(lines), "اختبار شاشات السكين")
+	testScreens(session, done)
+
+
+def makeDiag(session):
+	"""the diagnosis file, written in the background"""
+	import threading
+	box = session.open(MessageBox, T("Collecting ...", "جاري التجميع ..."), MessageBox.TYPE_INFO, enable_input=False)
+
+	def work():
+		try:
+			from .selfcheck import saveDiag
+			path = saveDiag()
+		except Exception as err:
+			print("[NileGlass] diag:", err)
+			path = None
+		from Components.NileGlassCore import callInUiThread
+		callInUiThread(done, path)
+
+	def done(path):
+		try:
+			box.close()
+		except Exception:
+			pass
+		if not path:
+			session.open(MessageBox, T("Could not write the file.", "تعذّر كتابة الملف."), MessageBox.TYPE_ERROR, timeout=6)
+			return
+		tip = ""
+		if confBool("extras", "studio", False):
+			try:
+				from .studio import url
+				tip = "\n\nأو نزّله من الموبايل: %s  ←  ملف التشخيص" % url()
+			except Exception:
+				pass
+		session.open(MessageBox, T("Written (no passwords or keys inside):\n%s", "اتكتب (من غير باسوردات ولا مفاتيح):\n%s") % path + tip, MessageBox.TYPE_INFO)
+	threading.Thread(target=work, name="NileGlass-diag", daemon=True).start()
 
 
 def studioHelp():
@@ -1356,6 +1431,13 @@ def sessionstart(reason, session=None, **kwargs):
 						_sys.setswitchinterval(0.001)
 				except Exception as err:
 					print("[NileGlass] switch interval:", err)
+				try:
+					from .crashguard import loopGuard
+					from .selfcheck import startFlushing
+					loopGuard(session)
+					startFlushing()
+				except Exception as err:
+					print("[NileGlass] self check:", err)
 				try:
 					from Components import NileGlassNotices
 					NileGlassNotices.start(session)

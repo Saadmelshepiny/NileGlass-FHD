@@ -178,7 +178,32 @@ def checks():
 		add(WARN if rss > 400 or n > 40 else OK, "الذاكرة والشغل في الخلفية", "ذاكرة الواجهة %d MB - شغل خلفي %d" % (rss, n), None)
 	except Exception:
 		pass
-	# 9. settings snapshots
+	# 9. the skin's own files, fuses, screens that did not open
+	try:
+		from . import selfcheck
+		from Components import NileGlassStyle as Style2
+		probs = selfcheck.selftest(userXml=getattr(Style2, "USER_XML", None))
+		add(BAD if probs else OK, "ملفات السكين", ("; ".join(probs[:4]) + (" +%d" % (len(probs) - 4) if len(probs) > 4 else "")) if probs else "كل الصور والخطوط والمحوّلات موجودة", None)
+		bad = selfcheck.failures()
+		if bad:
+			add(WARN, "شاشات ما اتفتحتش", "، ".join(k.split("  ")[0] for k, v in bad[-4:]), None)
+		card = selfcheck.pluginCard()
+		heavy = sorted([(n, c) for n, c in card.items() if c["ms"] >= 3000 or c["crashes"]], key=lambda kv: -(kv[1]["ms"] + kv[1]["crashes"] * 5000))[:3]
+		if heavy:
+			add(WARN, "إضافات بتوقّف أو بتوقّع الواجهة", "، ".join("%s (%d وقفة، %d كراش)" % (n, c["stalls"], c["crashes"]) for n, c in heavy), None)
+		un = selfcheck.unskinned(200)
+		if un:
+			add(OK, "شاشات بشكلها القديم", "%d شاشة، الأكتر: %s" % (len(un), "، ".join(k.split("  ")[0] for k, n in un[:3])), None)
+	except Exception as err:
+		add(WARN, "الفحص الذاتي", str(err)[:120], None)
+	try:
+		from Components import NileGlassFuse as Fuse
+		blown = Fuse.blown()
+		if blown:
+			add(WARN, "إضافات السكين المقفولة (فيوز)", "، ".join(blown), "fuses")
+	except Exception:
+		pass
+	# 10. settings snapshots
 	snaps = snapshots()
 	add(OK if snaps else WARN, "نسخ الإعدادات", ("آخر نسخة: %s" % snaps[0][1]) if snaps else "مفيش نسخة لسه", "snapshot")
 	return out
@@ -202,13 +227,14 @@ FIXES = {
 	"safemode": "الوضع الآمن: الوضع الخفيف + الخط الافتراضي",
 	"lite": "يشغّل الوضع الخفيف (أقصى سرعة)",
 	"snapshot": "ياخد نسخة من الإعدادات دلوقتي",
+	"fuses": "يرجّع إضافات السكين المقفولة تتجرب تاني",
 }
 
 
 def fix(fid, setConf=None):
 	"""-> text of what was done; needs a GUI restart when it changed the look"""
 	from Components import NileGlassStyle as Style
-	if fid not in ("snapshot",):
+	if fid not in ("snapshot", "fuses"):
 		snapshot("doctor")
 	if fid == "restyle":
 		Style.apply()
@@ -236,6 +262,10 @@ def fix(fid, setConf=None):
 		except Exception:
 			pass
 		return "اتمسح %d صورة" % n
+	if fid == "fuses":
+		from Components import NileGlassFuse as Fuse
+		Fuse.reset()
+		return "اترجّعت - هتتجرب تاني مع أول فتح للشاشة"
 	if fid == "snapshot":
 		p = snapshot("manual")
 		return "اتحفظت: %s" % p if p else "تعذّر الحفظ"
@@ -265,6 +295,11 @@ def afterUpdate(session, delay=60000):
 				f.write(v)
 			items = checks()
 			bad = [i for i in items if i[0] == BAD]
+			try:
+				from . import selfcheck
+				selfcheck.flush()
+			except Exception:
+				pass
 			if bad:
 				from Tools import Notifications
 				from Screens.MessageBox import MessageBox

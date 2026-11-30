@@ -208,10 +208,10 @@ scr["list"].setIndex(1)   # server3 (second row after the delete)
 scr.edit()
 cb, cls, args = edits[-1]
 ed = cls(s, *args)
-check(ed.title.startswith("تعديل") and [k for k, _e in ed.items][:5] == ["label", "protocol", "device", "user", "password"], "edit screen lists the fields: %r" % [k for k, _e in ed.items])
+check(ed.title.startswith("تعديل") and [k for k, _e in ed.fields][:5] == ["label", "protocol", "device", "user", "password"], "edit screen lists the fields: %r" % [k for k, _e in ed.fields])
 check(ed["key_green"].text == "حفظ" and ed["key_red"].text == "إلغاء", "green save / red cancel")
-dict(ed.items)["password"].value = "newpw"
-dict(ed.items)["device"].value = "s9.example.com,15009"
+dict(ed.fields)["password"].value = "newpw"
+dict(ed.fields)["device"].value = "s9.example.com,15009"
 closed = []
 ed.close = lambda *a: closed.append(a)
 ed.keySave()
@@ -228,7 +228,7 @@ check(open(path).read() == before, "cancel: file untouched")
 # a new reader through the same screen
 answers[:] = [True, False]
 scr.addWizard(); cb, cls, args = edits[-1]; nd = cls(s, *args)
-d = dict(nd.items); d["label"].value = "newsrv"; d["device"].value = "n.example.com:16000"; d["user"].value = "u9"; d["password"].value = "p9"
+d = dict(nd.fields); d["label"].value = "newsrv"; d["device"].value = "n.example.com:16000"; d["user"].value = "u9"; d["password"].value = "p9"
 nd.close = lambda *a: cb(*a); nd.keySave()
 t = open(path).read()
 check("label = newsrv\nprotocol = cccam\ndevice = n.example.com,16000\nuser = u9\npassword = p9" in t, "new reader from the edit screen")

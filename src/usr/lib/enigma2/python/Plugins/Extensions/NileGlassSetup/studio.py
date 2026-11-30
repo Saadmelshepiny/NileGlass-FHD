@@ -159,6 +159,17 @@ def _resource():
 			path = request.path.decode("utf-8", "ignore")
 			if path == "/api/meta":
 				return self.json(request, meta())
+			if path == "/api/diag":          # the diagnosis file: needs the code (?pin=1234)
+				code = (request.args.get(b"pin") or [b""])[0].decode("utf-8", "ignore")
+				ok, why = allowed(code)
+				if not ok:
+					request.setResponseCode(403)
+					request.setHeader(b"Content-Type", b"text/plain; charset=utf-8")
+					return why.encode("utf-8")
+				from .selfcheck import diag
+				request.setHeader(b"Content-Type", b"text/plain; charset=utf-8")
+				request.setHeader(b"Content-Disposition", b'attachment; filename="nileglass_diag.txt"')
+				return diag().encode("utf-8")
 			request.setHeader(b"Content-Type", b"text/html; charset=utf-8")
 			return PAGE.encode("utf-8")
 
@@ -226,7 +237,7 @@ label.t{display:flex;gap:8px;align-items:center;cursor:pointer}input[type=checkb
 #msg{padding:10px 16px;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}img.shot{width:100%;border-radius:10px;display:block}
 small{color:var(--dim)}
 </style></head><body>
-<header><h1>NileGlass Studio</h1><input class="pin" id="pin" maxlength="4" inputmode="numeric" placeholder="الكود"><button onclick="save()">حفظ</button><button class="alt" onclick="restart()">إعادة تشغيل الواجهة</button></header>
+<header><h1>NileGlass Studio</h1><input class="pin" id="pin" maxlength="4" inputmode="numeric" placeholder="الكود"><button onclick="save()">حفظ</button><button class="alt" onclick="restart()">إعادة تشغيل الواجهة</button><button class="alt" onclick="diag()">ملف التشخيص</button></header>
 <div id="msg"></div>
 <main>
 <section><h2>الشاشة دلوقتي</h2><img class="shot" id="shot" alt="" onerror="this.parentNode.style.display='none'"><small>الصورة من OpenWebif لو متسطب. التغييرات بتبان بعد إعادة تشغيل الواجهة.</small></section>
@@ -255,6 +266,7 @@ function load(){fetch("/api/meta").then(r=>r.json()).then(m=>{M=m;S=Object.assig
 function post(path,body){return fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Pin":$("pin").value},body:JSON.stringify(body||{})}).then(r=>r.json())}
 function save(){S.ib_hide=[...$("el").querySelectorAll("input")].filter(c=>!c.checked).map(c=>c.dataset.k).join(",");
  post("/api/style",S).then(r=>{if(r.ok)msg("اتحفظ. اضغط إعادة تشغيل الواجهة عشان يبان.",true);else msg(r.error||("فيه مشكلة: "+(r.problems||[]).join("، ")),false)}).catch(()=>msg("الجهاز مش بيرد",false))}
+function diag(){if(!$("pin").value){msg("اكتب الكود الأول",false);return}location.href="/api/diag?pin="+encodeURIComponent($("pin").value)}
 function restart(){if(!confirm("إعادة تشغيل الواجهة على الجهاز دلوقتي؟"))return;post("/api/restart").then(r=>msg(r.ok?"بيعيد التشغيل...":(r.error||"ما نفعش"),r.ok))}
 load();
 </script></body></html>"""

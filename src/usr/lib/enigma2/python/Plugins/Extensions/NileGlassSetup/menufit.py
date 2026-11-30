@@ -189,7 +189,20 @@ def _patchApplySkin():
 	original = Screen.applySkin
 
 	def applySkin(self, *args, **kwargs):
-		result = original(self, *args, **kwargs)
+		try:
+			result = original(self, *args, **kwargs)
+		except Exception as err:          # the screen does not open: keep its name for the doctor, then as before
+			try:
+				from .selfcheck import failed
+				failed(self, err)
+			except Exception:
+				pass
+			raise
+		try:
+			from .selfcheck import note
+			note(self)
+		except Exception:
+			pass
 		fit = getattr(self, "_ngFitNow", None)
 		if fit is None and self.__class__.__name__ in OTHER:
 			fit = _otherFit(self)

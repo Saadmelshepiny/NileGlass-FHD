@@ -82,7 +82,7 @@ class NileGlassTonight(Screen):
 		Screen.__init__(self, session)
 		self.kind = kind if kind in ("film", "match") else "film"
 		self.favOnly = False
-		self.items = []
+		self.entries = []
 		self.picons = {}      # key -> pixmap (loaded on the UI thread from a warmed file)
 		self.piconPaths = {}  # key -> path or ""
 		self.shownPoster = None
@@ -146,14 +146,14 @@ class NileGlassTonight(Screen):
 		if self.favOnly:
 			films = [x for x in films if x["fav"]]
 			matches = [x for x in matches if x["fav"]]
-		self.items = films if self.kind == "film" else matches
+		self.entries = films if self.kind == "film" else matches
 		self["tab_films"].setText("أفلام الليلة  (%d)" % len(films))
 		self["tab_matches"].setText("الماتشات  (%d)" % len(matches))
 		self["tab_films_line"].setVisible(self.kind == "film")
 		self["tab_matches_line"].setVisible(self.kind == "match")
 		self["key_yellow"].setText("الماتشات" if self.kind == "film" else "الأفلام")
 		self["key_blue"].setText("الكل" if self.favOnly else "المفضلة فقط")
-		rows = [self.row(x, now) for x in self.items]
+		rows = [self.row(x, now) for x in self.entries]
 		self["list"].setList(rows)
 		st = tonight.status()
 		if not st["found"]:
@@ -282,7 +282,7 @@ class NileGlassTonight(Screen):
 	# ---------------------------------------------------------------- picons
 	def loadPicons(self):
 		todo = {}
-		for x in self.items:
+		for x in self.entries:
 			for c in x["channels"][:1]:
 				if c["key"] not in self.piconPaths:
 					todo[c["key"]] = c
@@ -314,7 +314,7 @@ class NileGlassTonight(Screen):
 		if changed:
 			idx = self["list"].getIndex()
 			now = time.time()
-			self["list"].updateList([self.row(x, now) for x in self.items])
+			self["list"].updateList([self.row(x, now) for x in self.entries])
 			if idx is not None:
 				self["list"].setIndex(idx)
 			self.selectionChanged()

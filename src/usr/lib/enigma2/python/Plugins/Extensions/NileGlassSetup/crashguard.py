@@ -5,8 +5,12 @@
 # start the new crash logs are read once: the last Python traceback in them
 # says which code failed (this skin, a plugin by name, or enigma2 itself).
 #   * a crash caused by a plugin: a short note on the screen (nothing else);
-#   * two crashes caused by the skin since its last update: the skin offers to
-#     go back to the previous version - only when you say yes.
+#   * two crashes caused by the skin since its last update - or one in the first
+#     10 minutes after an update: the skin offers safe mode or the previous
+#     version - only when you say yes;
+#   * a restart loop (3 GUI starts in 5 minutes): a notice; and only when you
+#     switched "automatic safe mode" on yourself, safe mode without asking
+#     (in a loop there is no time to answer).
 # The list is kept in /etc/enigma2/NileGlass_FHD/crashes.json and shown in the
 # speed report and in Tools > Last crashes.  Nothing is deleted or changed.
 
@@ -147,6 +151,51 @@ def scan(state=None, version=None):
 	return d, new
 
 
+STARTS = "/etc/enigma2/NileGlass_FHD/starts.json"
+SOON = 600           # a skin crash this soon after an update: the offer comes at the first one
+LOOP = (3, 300)      # this many GUI starts in this many seconds: a restart loop
+
+
+def noteStart(version=None, now=None, path=None):
+	"""every GUI start: when this version was first seen, and the last start times.
+	-> (seconds since this version was first started, starts in the loop window)"""
+	now = now or time.time()
+	version = version or installedVersion()
+	path = path or STARTS
+	try:
+		with open(path, encoding="utf-8") as f:
+			st = json.load(f)
+	except Exception:
+		st = {}
+	if st.get("version") != version:
+		st = {"version": version, "first": now, "starts": []}
+	st["starts"] = [t for t in st.get("starts", []) if now - t < 3600][-9:] + [now]
+	try:
+		os.makedirs(os.path.dirname(path), exist_ok=True)
+		tmp = path + ".tmp"
+		with open(tmp, "w", encoding="utf-8") as f:
+			json.dump(st, f)
+		os.replace(tmp, path)
+	except Exception as err:
+		print("[NileGlass] crash guard:", err)
+	recent = [t for t in st["starts"] if now - t <= LOOP[1]]
+	return now - st.get("first", now), len(recent)
+
+
+def versionFirstSeen(path=None):
+	try:
+		with open(path or STARTS, encoding="utf-8") as f:
+			return json.load(f).get("first", 0)
+	except Exception:
+		return 0
+
+
+def offerNow(mine, last, first):
+	"""two skin crashes in this version, or one within 10 minutes of its first start"""
+	soon = bool(mine) and last.get("blame") == "NileGlass" and first and 0 <= last.get("time", 0) - first <= SOON
+	return len(mine) >= 2 or bool(soon)
+
+
 def skinCrashes(d, version):
 	return [c for c in d["list"] if c.get("blame") == "NileGlass" and c.get("version") == version]
 
@@ -181,7 +230,7 @@ def check(session, delay=20000):
 				return
 			last = new[-1]
 			mine = skinCrashes(d, version)
-			if len(mine) >= 2 and version not in d["asked"]:
+			if offerNow(mine, last, versionFirstSeen()) and version not in d["asked"]:
 				d["asked"].append(version)
 				save(d)
 				ask(session, version, len(mine), last)
@@ -222,3 +271,27 @@ def ask(session, version, count, last):
 		session.openWithCallback(chosen, ChoiceBox, title=reason.strip() + "\nتحب نعمل إيه؟", list=items)
 	except Exception as err:
 		print("[NileGlass] crash guard ask:", err)
+
+
+def loopGuard(session, version=None, now=None):
+	"""at GUI start.  -> 'safe' when safe mode was applied, 'notice', or None"""
+	try:
+		_since, starts = noteStart(version, now)
+		if starts < LOOP[0]:
+			return None
+		from Components.NileGlassCore import confBool
+		from Components import NileGlassNotices as N
+		auto = confBool("extras", "auto_safe", False)
+		lite = confBool("style", "lite", False)
+		if auto and not lite:
+			from .doctor import fix
+			from .startup import setConf
+			fix("safemode", setConf)
+			N.add("السكين", "الواجهة اشتغلت %d مرات في 5 دقايق: اتشغّل الوضع الآمن" % starts,
+				"الوضع الخفيف + الخط الافتراضي (إنت مفعّل الوضع الآمن التلقائي). ترجّعه من إعدادات السكين.", "warn", True, "loop-safe:%d" % int(now or time.time()))
+			return "safe"
+		N.add("السكين", "الواجهة اشتغلت %d مرات في 5 دقايق" % starts, "لو بتقع: افتح طبيب السكين، أو شغّل الوضع الخفيف من الإعدادات.", "warn", True, "loop:%d" % int(now or time.time()))
+		return "notice"
+	except Exception as err:
+		print("[NileGlass] loop guard:", err)
+		return None
