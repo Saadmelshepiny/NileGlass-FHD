@@ -584,8 +584,8 @@ for x, kind, db, capt in ((1000, "SNR", "SNRdB", "SNR"), (1600, "AGC", None, "AG
 		_ch.append(_ci_w(FS, [("FrontendInfo", db)], x, 526, 200, 34, "Regular;26", "accent", 'halign="center" valign="center" noWrap="1"'))
 _ch += ['<widget source="%s" render="FixedLabel" text="الإشارة ثابتة (Lock)" position="1210,330" size="380,46" font="Medium;28" foregroundColor="green" backgroundColor="bgCard" transparent="1" halign="center" valign="center"><convert type="FrontendInfo">LOCK</convert><convert type="ConditionalShowHide"/></widget>' % FS,
 	_ci_l("BER", 1210, 380, 150, 38, "Regular;24", "fgDim", "right"), _ci_w(FS, [("FrontendInfo", "BER")], 1370, 380, 220, 38, "Medium;26", "fg"),
-	_ci_l("الموالف", 1210, 422, 150, 38, "Regular;24", "fgDim", "right"), _ci_w(FS, [("NGTuners", "This")], 1370, 422, 220, 38, "Medium;26", "accent"),
-	_ci_w(FS, [("NGTuners", "Others")], 1210, 462, 380, 34, "Regular;22", "fgDim", 'halign="center" valign="center" noWrap="1"'),
+	_ci_l("الموالف", 1210, 422, 150, 38, "Regular;24", "fgDim", "right"), _ci_w("session.FrontendInfo", [("NGTuners", "This")], 1370, 422, 220, 38, "Medium;26", "accent"),
+	_ci_w("session.FrontendInfo", [("NGTuners", "Others")], 1210, 462, 380, 34, "Regular;22", "fgDim", 'halign="center" valign="center" noWrap="1"'),
 	# picture and sound
 	card(960, 580, 880, 126),
 	_ci_w(CS, [("NGBitrate", "Format")], 990, 590, 830, 44, "Medium;28", "fg"),
@@ -627,10 +627,10 @@ screens.append(full("NileGlassChannelInfo", _ch))
 
 # ---- aligning the dish (NileGlassSetup/channelinfo.py NileGlassDish): big signal, its last minute, the best reading
 SG = "signal"
-_dz = ['<widget source="%s" render="NGRing" position="110,160" size="440,440" alphatest="blend" zPosition="1"><convert type="FrontendInfo">SNR</convert></widget>' % SG,
-	_ci_l("SNR", 110, 250, 440, 44, "Regular;30", "fgDim", "center", "bg"),
-	_ci_w(SG, [("FrontendInfo", "SNR")], 110, 300, 440, 130, "Medium;110", "fg", 'halign="center" valign="center" noWrap="1" zPosition="2"', "bg"),
-	_ci_w(SG, [("FrontendInfo", "SNRdB")], 110, 430, 440, 50, "Medium;36", "accent", 'halign="center" valign="center" noWrap="1" zPosition="2"', "bg"),
+_dz = ['<widget source="%s" render="NGRing" position="180,166" size="300,300" alphatest="blend" zPosition="1"><convert type="FrontendInfo">SNR</convert></widget>' % SG,
+	_ci_l("SNR", 180, 226, 300, 40, "Regular;28", "fgDim", "center", "bg"),
+	_ci_w(SG, [("FrontendInfo", "SNR")], 180, 266, 300, 96, "Medium;72", "fg", 'halign="center" valign="center" noWrap="1" zPosition="2"', "bg"),
+	_ci_w(SG, [("FrontendInfo", "SNRdB")], 110, 480, 440, 50, "Medium;36", "accent", 'halign="center" valign="center" noWrap="1" zPosition="2"', "bg"),
 	card(620, 160, 1220, 440),
 	'<widget source="%s" render="NGRing" position="650,190" size="220,220" alphatest="blend" zPosition="1"><convert type="FrontendInfo">AGC</convert></widget>' % SG,
 	_ci_l("AGC", 650, 240, 220, 34, "Regular;24", "fgDim", "center"),
@@ -639,7 +639,7 @@ _dz = ['<widget source="%s" render="NGRing" position="110,160" size="440,440" al
 	_ci_w(SG, [("NGSignal", "Best")], 900, 260, 600, 56, "Medium;40", "gold"),
 	_ci_w(SG, [("NGSignal", "Trend")], 1500, 260, 300, 56, "Medium;40", "accent", 'halign="right" valign="center" noWrap="1"'),
 	_ci_l("BER", 900, 330, 120, 44, "Regular;28"), _ci_w(SG, [("FrontendInfo", "BER")], 1030, 330, 300, 44, "Medium;30", "fg"),
-	_ci_l("الموالف", 1340, 330, 140, 44, "Regular;28"), _ci_w(SG, [("NGTuners", "This")], 1490, 330, 330, 44, "Medium;30", "accent"),
+	_ci_l("الموالف", 1340, 330, 140, 44, "Regular;28"), _ci_w("session.FrontendInfo", [("NGTuners", "This")], 1490, 330, 330, 44, "Medium;30", "accent"),
 	'<eLabel position="650,430" size="1160,1" backgroundColor="line"/>',
 	_ci_w(CS, [("ServiceName", "Name")], 650, 446, 560, 50, "Medium;34", "fg"),
 	_ci_w(CS, [("PliExtraInfo", "OrbitalPosition")], 1220, 446, 600, 50, "Medium;34", "gold", 'halign="right" valign="center" noWrap="1"'),

@@ -57,20 +57,31 @@ def parseCaids(text, five=False):
 	return out
 
 
-def lamedbCaids(paths=LAMEDB):
+def _readLamedb(p, mt):
+	try:
+		with open(p, encoding="utf-8", errors="ignore") as f:
+			_caids["map"] = parseCaids(f.read(), p.endswith("5"))
+	except Exception:
+		_caids["map"] = {}
+	_caids["mtime"] = (p, mt)
+	_caids["busy"] = False
+
+
+def lamedbCaids(paths=LAMEDB, wait=False):
+	"""read in the background (a big lamedb takes seconds): empty until it is read"""
 	import os
 	for p in paths:
 		try:
 			mt = os.stat(p).st_mtime
 		except OSError:
 			continue
-		if _caids["mtime"] != (p, mt):
-			try:
-				with open(p, encoding="utf-8", errors="ignore") as f:
-					_caids["map"] = parseCaids(f.read(), p.endswith("5"))
-			except Exception:
-				_caids["map"] = {}
-			_caids["mtime"] = (p, mt)
+		if _caids["mtime"] != (p, mt) and not _caids.get("busy"):
+			_caids["busy"] = True
+			if wait:
+				_readLamedb(p, mt)
+			else:
+				import threading
+				threading.Thread(target=_readLamedb, args=(p, mt), name="NileGlass-lamedb", daemon=True).start()
 		return _caids["map"]
 	return {}
 

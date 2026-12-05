@@ -51,7 +51,13 @@ class NGBitrateGraph(Renderer):
 						pass
 				attribs.append((attrib, value))
 		self.skinAttributes = attribs
-		return Renderer.applySkin(self, desktop, parent)
+		ret = Renderer.applySkin(self, desktop, parent)
+		# postWidgetCreate runs before the skin is applied: make the canvas the skin's size
+		if self.instance:
+			self.instance.setSize(eSize(*self.size))
+			self.last = None
+			self.draw()
+		return ret
 
 	def postWidgetCreate(self, instance):
 		instance.setSize(eSize(*self.size))

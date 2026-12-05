@@ -20,6 +20,15 @@ class NGRing(Renderer):
 		self.step = None
 
 	def postWidgetCreate(self, instance):
+		# the pictures are 130 x 130: fit them into the widget's size, centred
+		try:
+			from enigma import BT_SCALE, BT_KEEP_ASPECT_RATIO, BT_HALIGN_CENTER, BT_VALIGN_CENTER
+			instance.setPixmapScaleFlags(BT_SCALE | BT_KEEP_ASPECT_RATIO | BT_HALIGN_CENTER | BT_VALIGN_CENTER)
+		except Exception:
+			try:
+				instance.setScale(1)
+			except Exception:
+				pass
 		self.changed((self.CHANGED_DEFAULT,))
 
 	def changed(self, what):

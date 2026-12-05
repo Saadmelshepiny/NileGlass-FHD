@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # NileGlass FHD - the tuners: which one is showing this channel, which are busy
 # (recording / streaming / picture-in-picture), which are free.
-#   <widget source="session.FrontendStatus" render="Label"><convert type="NGTuners">This</convert></widget>  -> "A  (DVB-S2)"
+#   <widget source="session.FrontendInfo" render="Label"><convert type="NGTuners">This</convert></widget>  -> "A  (DVB-S2)"
 #   Others  -> "مشغول: B   ·   فاضي: C، D"
 # From the image's own tuner list and the busy mask; nothing is read from files.
 
@@ -25,6 +25,19 @@ def slots():
 		return out
 	except Exception:
 		return []
+
+
+def currentSlot():
+	"""the tuner of what is playing, when the source does not say (a FrontendStatus)"""
+	try:
+		import NavigationInstance
+		service = NavigationInstance.instance.getCurrentService()
+		fe = service and service.frontendInfo()
+		data = fe and fe.getFrontendData()
+		n = data and data.get("tuner_number")
+		return n if isinstance(n, int) and n >= 0 else None
+	except Exception:
+		return None
 
 
 def describe(slotList, active, mask):
@@ -55,6 +68,8 @@ class NGTuners(Converter):
 		src = self.source
 		active = getattr(src, "slot_number", None)
 		mask = getattr(src, "tuner_mask", 0) or 0
+		if active is None:
+			active = currentSlot()
 		this, others = describe(slots(), active if active is not None else -1, mask)
 		if self.kind == "others":
 			return others
