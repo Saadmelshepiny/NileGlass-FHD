@@ -170,7 +170,7 @@ def ownScreens():
 		return go
 	plan = [("مركز الإيمو", mk("camcenter", "NileGlassCamCenter")), ("شريط الإيمو", mk("cambar", "NileGlassCamBar")), ("معدل البت", mk("cambar", "NileGlassBitrate")),
 		("الرئيسية", mk("home", "NileGlassHome")), ("الإشعارات", mk("home", "NileGlassNotices")), ("نتايج البحث", mk("home", "NileGlassSearch", "test")),
-		("الليلة", mk("tonight", "NileGlassTonight")), ("الطقس", mk("weatherscreen", "NileGlassWeather")), ("البرامج القادمة", mk("upcoming", "NileGlassUpcoming")),
+		("معلومات القناة", mk("channelinfo", "NileGlassChannelInfo")), ("الليلة", mk("tonight", "NileGlassTonight")), ("الطقس", mk("weatherscreen", "NileGlassWeather")), ("البرامج القادمة", mk("upcoming", "NileGlassUpcoming")),
 		("شاشة النص", mk("textlines", "NileGlassLines", "اختبار", "اختبار"))]
 	return plan
 

@@ -8,5 +8,12 @@
     "version": "3.7.0",
     "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_3.7.0_all.ipk",
     "sha256": "1887326177baf7c747776dcae701bda4ad86ae900eec319dd9433d859615cf5d"
+  },
+  "beta": {
+    "version": "4.1.0",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.1.0_all.ipk",
+    "sha256": "d4de28e0af0cc93eb8f9f2d8ab41cfae0a8332beed83be71d701d0dbe4935623",
+    "notes_ar": "شاشة معلومات القناة: دواير SNR و AGC، الإشارة ثابتة، التردد والخدمة كاملة، الدقة والكوديك والفريمات ومعدل البت والجودة، التشفير والسطر ووقت الـ ECM، أرقام الخدمة، وكروت القمر والباقة والتشفير والإيمو - من قايمة الأزرق (وتقدر تربطها بزرار)",
+    "notes_en": "Channel info screen: SNR/AGC rings, lock, transponder, picture and sound, decoding, service ids"
   }
 }

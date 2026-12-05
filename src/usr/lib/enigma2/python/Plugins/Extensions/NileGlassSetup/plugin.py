@@ -1589,6 +1589,15 @@ def openSearchAll(session, **kwargs):
 		print("[NileGlass] search:", err)
 
 
+def openChannelInfo(session, **kwargs):
+	try:
+		from .channelinfo import NileGlassChannelInfo
+		session.open(NileGlassChannelInfo)
+	except Exception as err:
+		print("[NileGlass] channel info:", err)
+		session.open(MessageBox, str(err), MessageBox.TYPE_ERROR, timeout=8)
+
+
 def openCapture(session, **kwargs):
 	try:
 		from .capture import openMenu
@@ -1648,6 +1657,7 @@ def Plugins(**kwargs):
 		PluginDescriptor(name=T("Home (NileGlass)", "الرئيسية (NileGlass)"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openHome),
 		PluginDescriptor(name=T("Search everything", "بحث في كل حاجة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openSearchAll),
 		PluginDescriptor(name=T("Notices", "الإشعارات"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openNotices),
+		PluginDescriptor(name=T("Channel info", "معلومات القناة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openChannelInfo),
 		PluginDescriptor(name=T("Screenshot / screen video", "لقطة شاشة / تسجيل الشاشة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openCapture),
 		PluginDescriptor(name=T("Quick screenshot", "لقطة شاشة سريعة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=quickCapture),
 		PluginDescriptor(name=T("Emu center", "مركز الإيمو"), description=T("OSCam / NCam: readers, live status, log, CCcam.cfg import", "OSCam و NCam: السطور، الحالة المباشرة، السجل، تحويل CCcam.cfg"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="emu.png", fnc=openCamCenter),

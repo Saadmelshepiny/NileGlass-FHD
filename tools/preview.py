@@ -1182,3 +1182,34 @@ def homeList(canvas, el):
 
 render("NileGlassHome", dict(common, **{"Title|@Label": "الرئيسية", "week|": "مشاهدتك الأسبوع ده: 21 س 40 د", "key_red|": "إغلاق", "key_green|": "بحث", "key_yellow|": "الليلة", "key_blue|": "مركز الإيمو",
 	"global.CurrentTime|NGWeather:temp": "18°", "global.CurrentTime|NGWeather:desc": "صافي", "global.CurrentTime|NGWeather:city": "القاهرة"}), bg, {"list": homeList})
+
+
+# ---- channel info (4.1)
+_CI = {"session.CurrentService|ServiceName:Name": "RTL HD", "session.CurrentService|ServiceName:Provider": "HD+ (CBC)",
+	"session.CurrentService|NGEcm:Caid": "0x186A  Nagravision", "session.CurrentService|NGEcm:Reader": "Server-1", "session.CurrentService|NGEcm:From": "e3.s2dns.net:16000",
+	"session.CurrentService|NGEcm:Time": "229 ms", "session.CurrentService|PliExtraInfo:OrbitalPosition": "19.2°E", "session.CurrentService|PliExtraInfo:TunerSystem": "DVB-S2",
+	"session.CurrentService|PliExtraInfo:TransponderModulation": "8PSK", "session.CurrentService|PliExtraInfo:TransponderFrequencyMHz": "10832 MHz",
+	"session.CurrentService|PliExtraInfo:TransponderSymbolRate": "22000", "session.CurrentService|PliExtraInfo:TransponderPolarization": "H",
+	"session.CurrentService|PliExtraInfo:TransponderFEC": "2/3", "session.FrontendStatus|FrontendInfo:SNR": "56 %", "session.FrontendStatus|FrontendInfo:AGC": "80 %",
+	"session.FrontendStatus|FrontendInfo:SNRdB": "9.00 dB", "session.FrontendStatus|FrontendInfo:BER": "0", "session.CurrentService|NGBitrate:Format": "1920x1080  ·  25 fps  ·  H.264  ·  0.08 بت/نقطة",
+	"session.CurrentService|NGBitrate:Video": "4.3 Mb/s", "session.CurrentService|NGBitrate:Audio": "376 kb/s", "session.CurrentService|NGBitrate:Quality.ok": "كويس",
+	"session.CurrentService|PliExtraInfo:PIDInfo": "SID:EF10  VPID:00FF  APID:0103  PCR:00FF  TSID:0421  ONID:0001",
+	"session.CurrentService|NGEcm:Caids": "Nagravision · Irdeto", "session.CurrentService|NGEcm:Cam": "OSCam 11989", "session.CurrentService|NGBitrate:Compact": "V 4.3 Mb/s · A 376 kb/s",
+	"Title|@Label": "معلومات القناة", "key_red|": "إغلاق", "key_yellow|": "معدل البت", "key_blue|": "مركز الإيمو"}
+
+
+def _ring(pct):
+	def draw(canvas, el):
+		x, y = xy(el.get("position")); w, h = xy(el.get("size"))
+		d = ImageDraw.Draw(canvas)
+		d.arc((x + 8, y + 8, x + w - 8, y + h - 8), 0, 360, fill=(40, 52, 70, 255), width=14)
+		d.arc((x + 8, y + 8, x + w - 8, y + h - 8), -90, -90 + 360 * pct // 100, fill=(240, 196, 25, 255), width=14)
+	return draw
+
+
+def _ciRing(canvas, el):
+	x = xy(el.get("position"))[0]
+	_ring(56 if x < 1300 else 80)(canvas, el)
+
+
+render("NileGlassChannelInfo", dict(common, **_CI), bg, {"__render__NGRing": _ciRing})

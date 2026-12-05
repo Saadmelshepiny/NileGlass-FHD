@@ -545,6 +545,65 @@ _se = [lab("info", 80, 140, 1760, 40, "Regular;26", "gold"),
 screens.append(full("NileGlassSearch", _se))
 screens.append(full("NileGlassNotices", _se))
 
+# ---- channel info (NileGlassSetup/channelinfo.py): signal, transponder, picture, decoding - one screen
+def _ci_w(src, conv, x, y, w, h, font, color, extra='halign="left" valign="center" noWrap="1"', bg="bgCard", render="Label"):
+	c = "".join('<convert type="%s">%s</convert>' % cv for cv in conv)
+	return '<widget source="%s" render="%s" position="%d,%d" size="%d,%d" font="%s" foregroundColor="%s" backgroundColor="%s" transparent="1" %s>%s</widget>' % (src, render, x, y, w, h, font, color, bg, extra, c)
+
+
+def _ci_l(text, x, y, w, h, font="Regular;24", color="fgDim", al="left", bg="bgCard"):
+	return '<eLabel text="%s" position="%d,%d" size="%d,%d" font="%s" foregroundColor="%s" backgroundColor="%s" transparent="1" halign="%s" valign="center"/>' % (text, x, y, w, h, font, color, bg, al)
+
+
+CS, FS = "session.CurrentService", "session.FrontendStatus"
+_ch = [card(80, 140, 1760, 150),
+	'<widget source="%s" render="Picon" position="100,160" size="180,108" alphatest="blend" zPosition="1"><convert type="ServiceName">Reference</convert></widget>' % CS,
+	_ci_w(CS, [("ServiceName", "Name")], 300, 156, 620, 60, "Medium;44", "fg"),
+	_ci_w(CS, [("ServiceName", "Provider")], 300, 220, 620, 40, "Regular;28", "accent"),
+	'<eLabel position="940,160" size="1,110" backgroundColor="line"/>',
+	_ci_l("التشفير", 960, 156, 160, 34), _ci_w(CS, [("NGEcm", "Caid")], 1120, 156, 700, 34, "Medium;26", "gold"),
+	_ci_l("السطر", 960, 194, 160, 34), _ci_w(CS, [("NGEcm", "Reader")], 1120, 194, 700, 34, "Regular;26", "fg"),
+	_ci_l("من", 960, 232, 160, 34), _ci_w(CS, [("NGEcm", "From")], 1120, 232, 420, 34, "Regular;26", "fg"),
+	_ci_w(CS, [("NGEcm", "Time")], 1550, 232, 270, 34, "Medium;26", "accent", 'halign="right" valign="center" noWrap="1"'),
+	# transponder
+	card(80, 306, 860, 400),
+	'<eLabel position="80,306" size="860,46" backgroundColor="bgSel" zPosition="-4" cornerRadius="16"/>',
+	_ci_l("التردد والخدمة", 100, 306, 820, 46, "Medium;28", "fg", "center", "bgSel")]
+for i, (capt, kind) in enumerate((("القمر", "OrbitalPosition"), ("النظام", "TunerSystem"), ("التعديل", "TransponderModulation"), ("التردد", "TransponderFrequencyMHz"),
+		("معدل الرموز", "TransponderSymbolRate"), ("الاستقطاب", "TransponderPolarization"), ("FEC", "TransponderFEC"))):
+	y = 362 + i * 47
+	_ch += [_ci_l(capt, 110, y, 260, 44, "Regular;28"), _ci_w(CS, [("PliExtraInfo", kind)], 380, y, 540, 44, "Medium;28", "fg")]
+# signal
+_ch += [card(960, 306, 880, 260)]
+for x, kind, db, capt in ((1000, "SNR", "SNRdB", "SNR"), (1600, "AGC", None, "AGC")):
+	_ch += ['<widget source="%s" render="NGRing" position="%d,322" size="200,200" alphatest="blend" zPosition="1"><convert type="FrontendInfo">%s</convert></widget>' % (FS, x, kind),
+		_ci_l(capt, x, 372, 200, 34, "Regular;24", "fgDim", "center"),
+		_ci_w(FS, [("FrontendInfo", kind)], x, 404, 200, 50, "Medium;40", "fg", 'halign="center" valign="center" noWrap="1" zPosition="2"')]
+	if db:
+		_ch.append(_ci_w(FS, [("FrontendInfo", db)], x, 526, 200, 34, "Regular;26", "accent", 'halign="center" valign="center" noWrap="1"'))
+_ch += ['<widget source="%s" render="FixedLabel" text="الإشارة ثابتة (Lock)" position="1220,380" size="360,50" font="Medium;28" foregroundColor="green" backgroundColor="bgCard" transparent="1" halign="center" valign="center"><convert type="FrontendInfo">LOCK</convert><convert type="ConditionalShowHide"/></widget>' % FS,
+	_ci_l("BER", 1220, 440, 120, 40, "Regular;24", "fgDim", "right"), _ci_w(FS, [("FrontendInfo", "BER")], 1350, 440, 230, 40, "Medium;26", "fg"),
+	# picture and sound
+	card(960, 580, 880, 126),
+	_ci_w(CS, [("NGBitrate", "Format")], 990, 590, 830, 44, "Medium;28", "fg"),
+	_ci_l("الصورة", 990, 640, 110, 52, "Regular;24"), _ci_w(CS, [("NGBitrate", "Video")], 1100, 640, 240, 52, "Medium;32", "accent"),
+	_ci_l("الصوت", 1360, 640, 110, 52, "Regular;24"), _ci_w(CS, [("NGBitrate", "Audio")], 1470, 640, 220, 52, "Medium;32", "accent"),
+	_ci_w(CS, [("NGBitrate", "Quality.good")], 1690, 640, 140, 52, "Medium;28", "green", 'halign="right" valign="center" noWrap="1"'),
+	_ci_w(CS, [("NGBitrate", "Quality.ok")], 1690, 640, 140, 52, "Medium;28", "gold", 'halign="right" valign="center" noWrap="1"'),
+	_ci_w(CS, [("NGBitrate", "Quality.low")], 1690, 640, 140, 52, "Medium;28", "red", 'halign="right" valign="center" noWrap="1"'),
+	# the service's numbers
+	'<eLabel position="80,722" size="1760,52" backgroundColor="bgSel" zPosition="-4" cornerRadius="12"/>',
+	_ci_w(CS, [("PliExtraInfo", "PIDInfo")], 100, 722, 1720, 52, "Medium;26", "fg", 'halign="center" valign="center" noWrap="1"', "bgSel")]
+# bottom cards
+for i, (capt, csrc, conv, font) in enumerate((("القمر", CS, [("PliExtraInfo", "OrbitalPosition")], "Medium;36"), ("الباقة", CS, [("ServiceName", "Provider")], "Medium;30"),
+		("التشفير", CS, [("NGEcm", "Caids")], "Medium;26"), ("الإيمو", CS, [("NGEcm", "Cam")], "Medium;28"), ("معدل البت", CS, [("NGBitrate", "Compact")], "Medium;24"))):
+	x = 80 + i * 356
+	_ch += [card(x, 790, 340, 136),
+		'<eLabel position="%d,790" size="340,40" backgroundColor="bgSel" zPosition="-4" cornerRadius="16"/>' % x,
+		_ci_l(capt, x, 790, 340, 40, "Medium;24", "accent", "center", "bgSel"),
+		_ci_w(csrc, conv, x + 10, 836, 320, 82, font, "fg", 'halign="center" valign="center"')]
+screens.append(full("NileGlassChannelInfo", _ch))
+
 
 # ---- bitrate viewer (NileGlassSetup/cambar.py): Mb/s, quality, last minute, this channel's usual
 def _bw(conv, x, y, w, h, font, color, extra='halign="left" valign="center"'):
