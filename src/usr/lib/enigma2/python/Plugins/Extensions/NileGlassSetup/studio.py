@@ -67,7 +67,7 @@ def choices():
 		"desc_size": [(str(v), "%d%%" % v) for v in S.AREA_SIZES], "card_size": [(str(v), "%d%%" % v) for v in S.AREA_SIZES],
 		"text_color": ar(S.TEXT_COLOR_NAMES_AR, S.TEXT_COLORS), "ib_color": ar(S.IB_COLOR_NAMES_AR, S.IB_COLORS),
 		"icons": ar(S.ICON_STYLE_NAMES_AR, S.ICON_STYLES),
-		"infobar": [("full", "كامل"), ("compact", "مختصر")], "sib": [("cinema", "سينما"), ("classic", "كلاسيك")],
+		"infobar": [("full", "كامل"), ("compact", "مختصر")], "sib": [("cinema", "سينما"), ("classic", "كلاسيك"), ("tech", "تقني")],
 		"channels": [("posters", "بالبوسترات"), ("simple", "بسيطة")], "menus": [("popup", "لوحة فوق القناة"), ("full", "شاشة كاملة")],
 		"direction": [("auto", "تلقائي"), ("rtl", "من اليمين"), ("ltr", "من الشمال")],
 		"text_finish": [("normal", "عادي"), ("glossy", "لامع"), ("matte", "مطفي")],

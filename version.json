@@ -10,10 +10,10 @@
     "sha256": "1887326177baf7c747776dcae701bda4ad86ae900eec319dd9433d859615cf5d"
   },
   "beta": {
-    "version": "4.1.0",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.1.0_all.ipk",
-    "sha256": "d4de28e0af0cc93eb8f9f2d8ab41cfae0a8332beed83be71d701d0dbe4935623",
-    "notes_ar": "شاشة معلومات القناة: دواير SNR و AGC، الإشارة ثابتة، التردد والخدمة كاملة، الدقة والكوديك والفريمات ومعدل البت والجودة، التشفير والسطر ووقت الـ ECM، أرقام الخدمة، وكروت القمر والباقة والتشفير والإيمو - من قايمة الأزرق (وتقدر تربطها بزرار)",
-    "notes_en": "Channel info screen: SNR/AGC rings, lock, transponder, picture and sound, decoding, service ids"
+    "version": "4.2.0",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.2.0_all.ipk",
+    "sha256": "0a54490820f9bb0c77b4df92da03c44c24d74e6089cec8b70e5f128345c497ea",
+    "notes_ar": "شاشة ضبط الطبق، معلومات القناة: الموالفات ومخرج HDMI وتاريخ وقت الـ ECM وقنوات IPTV، سطر تقني في قائمة القنوات (التشفير والبت ريت المعتاد)، شكل تقني للإنفوبار الثاني، لوجوهات من فولدراتك، صفحة الفيلم: لوجو اسم الفيلم وخلفية متدرجة وزر تذكير",
+    "notes_en": "Dish alignment screen, channel info: tuners, HDMI output, ECM history, IPTV; tech line in the channel list (encryption + usual bitrate); technical second infobar; logos from your folders; film page: title logo, gradient backdrop, remind button"
   }
 }

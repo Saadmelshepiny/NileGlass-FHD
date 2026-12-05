@@ -35,3 +35,27 @@ class NileGlassChannelInfo(Screen):
 	def emu(self):
 		from .camcenter import NileGlassCamCenter
 		self.session.open(NileGlassCamCenter)
+
+
+class NileGlassDish(Screen):
+	"""aligning the dish: the signal a few times a second, its last minute and the best reading"""
+
+	def __init__(self, session):
+		Screen.__init__(self, session)
+		self.skinName = "NileGlassDish"
+		self.setTitle("ضبط الطبق")
+		from Components.Sources.FrontendStatus import FrontendStatus
+		from Components.Converter import NGSignal
+		NGSignal.reset()
+		self["signal"] = FrontendStatus(service_source=session.nav.getCurrentService, update_interval=300)
+		self["key_red"] = StaticText("إغلاق")
+		self["key_green"] = StaticText("")
+		self["key_yellow"] = StaticText("من جديد")
+		self["key_blue"] = StaticText("")
+		self["actions"] = ActionMap(["OkCancelActions", "ColorActions"], {
+			"ok": self.close, "cancel": self.close, "red": self.close, "yellow": self.again,
+		}, -1)
+
+	def again(self):
+		from Components.Converter import NGSignal
+		NGSignal.reset()

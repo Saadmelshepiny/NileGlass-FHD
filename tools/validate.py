@@ -63,7 +63,7 @@ SCREEN_COMPONENTS = {
 	"MoviePlayer": set(),
 	"DeliteGreenPanel": {"list"} | KEYS_BUTTON,
 	"Satfinder": {"config", "description", "introduction", "Frontend", "key_red", "key_green", "key_yellow", "key_menu", "tsid", "onid", "pos", "HelpWindow", "VKeyIcon", "Title"},
-	"NileGlassFilm": {"title", "original", "facts", "ratings", "story", "crew", "showings_title", "backdrop", "poster", "showings", "key_red", "key_green", "key_yellow", "key_blue", "Title"} | {"%s%d" % (k, i) for k in ("cast", "castname") for i in range(6)},
+	"NileGlassFilm": {"title", "logo", "original", "facts", "ratings", "story", "crew", "showings_title", "backdrop", "poster", "showings", "key_red", "key_green", "key_yellow", "key_blue", "Title"} | {"%s%d" % (k, i) for k in ("cast", "castname") for i in range(6)},
 	"NileGlassUpcoming": {"channel", "count", "title", "when", "info", "desc", "card", "key_red", "key_green", "key_yellow", "key_blue", "Title"} | {"%s%d" % (k, i) for k in ("sel", "poster", "time") for i in range(6)},
 	"NileGlassWeather": {"city", "now_temp", "now_desc", "now_extra", "updated", "now_icon", "Title"} | {"%s%d" % (k, i) for k in ("day", "temp", "desc", "icon") for i in range(5)},
 	"NileGlassTonight": {"list", "poster", "picon", "title", "info", "when", "channel", "desc", "badge", "versus", "status", "empty", "tab_films", "tab_matches", "tab_films_line", "tab_matches_line", "key_red", "key_green", "key_yellow", "key_blue", "Title"},
@@ -83,6 +83,7 @@ SCREEN_COMPONENTS = {
 	"NileGlassSearch": {"list", "info", "key_red", "key_green", "key_yellow", "key_blue", "Title"},
 	"NileGlassNotices": {"list", "info", "key_red", "key_green", "key_yellow", "key_blue", "Title"},
 	"NileGlassChannelInfo": {"key_red", "key_green", "key_yellow", "key_blue", "Title"},
+	"NileGlassDish": {"signal", "key_red", "key_green", "key_yellow", "key_blue", "Title"},
 	"NileGlassCamText": {"text", "file", "hint", "key_red", "key_green", "key_yellow", "key_blue", "Title"},
 	"TextBox": {"text", "key_red", "Title"},
 	"ServiceInfo": {"infolist", "red", "green", "yellow", "blue", "key_red", "Title"},
@@ -119,7 +120,7 @@ for n in screens:
 GLOBAL_SOURCES = ("session.", "global.")
 
 # Which of the key_* are StaticText (source) vs Button/Label (name) per screen
-STATIC_KEYS = {"Menu": {"key_blue"}, "Setup": {"key_red", "key_green", "key_menu"}, "NileGlassSetup": {"key_red", "key_green", "key_yellow", "key_blue", "key_menu"}, "NileGlassReaders": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassCamCenter": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassCamStatus": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassCamText": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassLines": {"key_red"}, "NileGlassHome": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassSearch": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassNotices": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassChannelInfo": {"key_red", "key_green", "key_yellow", "key_blue"}, "ChoiceBox": {"key_menu"},
+STATIC_KEYS = {"Menu": {"key_blue"}, "Setup": {"key_red", "key_green", "key_menu"}, "NileGlassSetup": {"key_red", "key_green", "key_yellow", "key_blue", "key_menu"}, "NileGlassReaders": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassCamCenter": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassCamStatus": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassCamText": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassLines": {"key_red"}, "NileGlassHome": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassSearch": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassNotices": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassChannelInfo": {"key_red", "key_green", "key_yellow", "key_blue"}, "NileGlassDish": {"key_red", "key_green", "key_yellow", "key_blue"}, "ChoiceBox": {"key_menu"},
 	"PluginBrowser": set(), "AboutOE": {"key_menu"}}
 STATIC_KEYS.update(globals().get("STATIC_KEYS_AUTO", {}))
 # screens converted by gen_converted.py: their component lists come from the source

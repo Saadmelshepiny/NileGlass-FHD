@@ -220,7 +220,7 @@ LOOKS = {"classic": ("0f1722", "0b1119", "1a2535", None), "carbon": ("080d14", "
 	"slate": ("17191d", "101215", "23272e", None), "royal": ("120f24", "0c0a19", "1e1a38", None)}
 LOOK_NAMES_AR = {"classic": "كلاسيك (الأصلي)", "carbon": "كربون (داكن بحدود رفيعة)", "oled": "أسود كامل (OLED)", "sand": "رملي دافي",
 	"emerald": "زمردي", "slate": "رمادي فحمي", "royal": "بنفسجي ملكي"}
-LAYOUT_FILES = {("channels", "simple"): "channels_simple.xml", ("sib", "classic"): "sib_classic.xml", ("infobar", "compact"): "infobar_compact.xml", ("menus", "popup"): "menus_popup.xml"}
+LAYOUT_FILES = {("channels", "simple"): "channels_simple.xml", ("sib", "classic"): "sib_classic.xml", ("sib", "tech"): "sib_tech.xml", ("infobar", "compact"): "infobar_compact.xml", ("menus", "popup"): "menus_popup.xml"}
 # ready-made looks: (accent, transparency, font, text colour)
 PRESETS = {
 	"classic": ("blue", 20, "ubuntu", "white"),
@@ -294,7 +294,7 @@ def readStyle(confFile=CONF_FILE):
 		style["direction"] = "auto"
 	if style["channels"] not in ("posters", "simple"):
 		style["channels"] = "posters"
-	if style["sib"] not in ("cinema", "classic"):
+	if style["sib"] not in ("cinema", "classic", "tech"):
 		style["sib"] = "cinema"
 	if style["text_finish"] not in TEXT_FINISHES:
 		style["text_finish"] = "normal"

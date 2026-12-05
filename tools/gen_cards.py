@@ -149,7 +149,9 @@ def channels(old):
 		# where the channel is sent: shown for the channel under the cursor, played or not, EPG or not
 		W(SE, "Label", X + 20, Y + 170, LC, 30, "", [("NGServiceTp", "Line")], "Regular;21", "accent", "bgCard"),
 		W(SE, "Label", X + 20, Y + 204, LC, 30, "", [("NGServiceTp", "Details")], "Regular;20", "fgDim", "bgCard"),
-		W(SE, "Label", X + 20, Y + 250, CW - 40, 182, "", [("EventName", "FullDescription"), ("NGTranslate", "")], "Regular;22", "#d6dbe1", "bgCard", valign="top", wrap=True),
+		# encryption systems + the bitrate it usually has (from the days you watched it)
+		W(SE, "Label", X + 20, Y + 238, LC, 30, "", [("NGServiceTp", "Tech")], "Regular;20", "gold", "bgCard"),
+		W(SE, "Label", X + 20, Y + 274, CW - 40, 158, "", [("EventName", "FullDescription"), ("NGTranslate", "")], "Regular;22", "#d6dbe1", "bgCard", valign="top", wrap=True),
 	]
 	hw = (CW - 12) // 2
 	for i in range(4):

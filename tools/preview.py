@@ -547,7 +547,7 @@ cs = dict(common)
 cs.update({
 	"ServiceEvent|ServiceName:Name": "MBC MASR HD",
 	"ServiceEvent|NGWatch:Text": "الأكثر مشاهدة #2 · 5 س 20 د",
-	"ServiceEvent|NGServiceTp:Line": "11862 H 27500 5/6  ·  DVB-S2 8PSK  ·  7.0°W Nilesat", "ServiceEvent|NGServiceTp:Details": "MBC  ·  HD  ·  SID 1005  ·  TS 20700  ·  ON 366",
+	"ServiceEvent|NGServiceTp:Line": "11862 H 27500 5/6  ·  DVB-S2 8PSK  ·  7.0°W Nilesat", "ServiceEvent|NGServiceTp:Details": "MBC  ·  HD  ·  SID 1005  ·  TS 20700  ·  ON 366", "ServiceEvent|NGServiceTp:Tech": "Nagra · Viaccess  ·  عادةً 8.2 Mb/s 1920x1080 H.264 (ممتاز)",
 	"ServiceEvent|EventTime:StartTime|ClockToText:Format:%H:%M": "22:30",
 	"ServiceEvent|EventTime:EndTime|ClockToText:Format:%H:%M": "00:50",
 	"ServiceEvent|EventTime:Progress": "62",
@@ -1212,4 +1212,55 @@ def _ciRing(canvas, el):
 	_ring(56 if x < 1300 else 80)(canvas, el)
 
 
-render("NileGlassChannelInfo", dict(common, **_CI), bg, {"__render__NGRing": _ciRing})
+_CI.update({"session.FrontendStatus|NGTuners:This": "A  (DVB-S2)", "session.FrontendStatus|NGTuners:Others": "مشغول: B   ·   فاضي: C، D",
+	"session.CurrentService|NGOutput:Line": "1080p50  ·  YCbCr 4:4:4  ·  10 بت  ·  HDR تلقائي  ·  Dolby يعدّي للتلفزيون",
+	"session.CurrentService|NGEcm:StatsShort": "متوسط 318  ·  أبطأ 905 ms"})
+
+
+def _ecmGraph(canvas, el):
+	x, y = xy(el.get("position")); w, h = xy(el.get("size"))
+	vals = [300, 280, 320, 310, 900, 290, 305, 330, 298, 312, 280, 290]
+	d = ImageDraw.Draw(canvas)
+	canvas.alpha_composite(Image.new("RGBA", (w, h), (18, 27, 38, 255)), (x, y))
+	bw = w // 60
+	x0 = x + w - bw * len(vals)
+	for i, v in enumerate(vals):
+		bh = int(h * v / 1000)
+		d.rectangle((x0 + i * bw, y + h - bh, x0 + i * bw + bw - 2, y + h), fill=(226, 59, 59, 255) if v > 480 else (46, 196, 230, 255))
+
+
+def _sigGraph(canvas, el):
+	import random
+	random.seed(7)
+	x, y = xy(el.get("position")); w, h = xy(el.get("size"))
+	d = ImageDraw.Draw(canvas)
+	canvas.alpha_composite(Image.new("RGBA", (w, h), (18, 27, 38, 255)), (x, y))
+	vals = [30 + i * 0.9 + random.randint(-3, 3) for i in range(45)] + [72 - i * 2 + random.randint(-2, 2) for i in range(15)]
+	bw = w // 60
+	for i, v in enumerate(vals):
+		bh = int(h * v / 90)
+		d.rectangle((x + i * bw, y + h - bh, x + i * bw + bw - 2, y + h), fill=(46, 196, 230, 255))
+	ly = y + h - int(h * max(vals) / 90)
+	d.rectangle((x, ly, x + w, ly + 2), fill=(240, 196, 25, 255))
+
+
+render("NileGlassChannelInfo", dict(common, **_CI), bg, {"__render__NGRing": _ciRing, "__render__NGBitrateGraph": _ecmGraph})
+if os.environ.get("NG_SIB_TECH"):
+	_T = dict(sib, **_CI)
+	_T.update({"session.CurrentService|NGEcm:Stats": "متوسط 318 ms  ·  أسرع 280  ·  أبطأ 905  ·  آخر 60 ثانية", "session.CurrentService|NGTonight:Soon": "21:00 برنامج حواري  ·  23:30 فيلم السهرة",
+		"session.CurrentService|PliExtraInfo:TransponderInfo": "11938 H 27500 5/6  ·  DVB-S2 8PSK", "session.CurrentService|PliExtraInfo:OrbitalPosition": "7.0°W  Nilesat"})
+	render("SecondInfoBar", _T, bg, {"__render__NGRing": _ciRing, "__render__NGBitrateGraph": _ecmGraph})
+_DZ = dict(_CI)
+for k in list(_DZ):
+	if k.startswith("session.FrontendStatus|"):
+		_DZ["signal|" + k.split("|", 1)[1]] = _DZ[k]
+_DZ.update({"signal|NGSignal:Best": "أحسن قراءة: 74 %", "signal|NGSignal:Trend": "بيقل", "signal|FrontendInfo:SNR": "68 %", "signal|FrontendInfo:SNRdB": "10.9 dB",
+	"Title|@Label": "ضبط الطبق", "key_yellow|": "من جديد", "key_blue|": ""})
+
+
+def _dzRing(canvas, el):
+	x = xy(el.get("position"))[0]
+	_ring(68 if x < 600 else 80)(canvas, el)
+
+
+render("NileGlassDish", dict(common, **_DZ), bg, {"__render__NGRing": _dzRing, "__render__NGBitrateGraph": _sigGraph})

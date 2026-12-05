@@ -5,6 +5,8 @@
 #   <convert type="NGStreamInfo">Volume</convert>   ->  "55%"  /  "صامت"
 #   <convert type="NGStreamInfo">Audio</convert>    ->  "MP3 · 128 kb/s · Stereo"
 #   <convert type="NGStreamInfo">Quality</convert>  ->  "جودة جيدة"
+#   <convert type="NGStreamInfo">Host</convert>     ->  "iptv.example.com:8080"   (never the path or a password)
+#   <convert type="NGStreamInfo">Kind</convert>     ->  "HTTP  ·  HLS  ·  GStreamer"
 # (Arabic and Latin are kept in separate widgets so the text direction never
 # shuffles the parts.)
 # Empty for satellite channels, so it can sit where the signal panel is.
@@ -32,6 +34,34 @@ def isStream(info):
 		return "://" in ref or "%3a//" in ref.lower()
 	except Exception:
 		return False
+
+
+def streamUrl(ref):
+	"""the address inside a service reference (11th part on, ':' encoded as %3a)"""
+	parts = ref.split(":")
+	if len(parts) > 11:
+		url = ":".join(parts[10:-1])          # the last part is the channel name; a raw "user:pass@" keeps its ':'
+	else:
+		url = parts[10] if len(parts) > 10 else ref
+	return url.replace("%3a", ":").replace("%3A", ":")
+
+
+def streamHost(ref):
+	"""'host:port' of the stream (never the path: it can hold a user name or a token)"""
+	url = streamUrl(ref)
+	if "://" not in url:
+		return ""
+	rest = url.split("://", 1)[1]
+	host = rest.split("/", 1)[0].split("@")[-1]
+	return host
+
+
+def streamKind(ref):
+	url = streamUrl(ref).lower()
+	proto = url.split("://", 1)[0].upper() if "://" in url else ""
+	kind = "HLS" if ".m3u8" in url else "TS" if url.split("?")[0].endswith(".ts") else ""
+	player = {"4097": "GStreamer", "5001": "GstPlayer", "5002": "ExtePlayer3", "8193": "ServiceApp"}.get(ref.split(":", 1)[0], "")
+	return "  ·  ".join(x for x in (proto, kind, player) if x)
 
 
 def _rxBytes():
@@ -132,6 +162,10 @@ class NGStreamInfo(Poll, Converter):
 			if not info or not isStream(info):
 				self.last = None
 				return ""
+			if self.mode == "Host":
+				return streamHost(info.getInfoString(S_REF) or "")
+			if self.mode == "Kind":
+				return streamKind(info.getInfoString(S_REF) or "")
 			if self.mode == "Volume":
 				return self.volume()
 			if self.mode == "Audio":

@@ -312,7 +312,7 @@ class NileGlassSetup(Setup):
 		self.menus = NoSave(ConfigSelection(default=style.get("menus", "popup") if style.get("menus", "popup") in ("popup", "full") else "popup", choices=[
 			("popup", T("Panel over the picture", "لوحة فوق القناة")), ("full", T("Full screen (small picture inside)", "شاشة كاملة (القناة في شاشة صغيرة)"))]))
 		self.sib = NoSave(ConfigSelection(default=style.get("sib", "cinema"), choices=[
-			("cinema", T("Cinema (posters row)", "سينما (صف بوسترات)")), ("classic", T("Classic (programme list)", "كلاسيك (قائمة برامج)"))]))
+			("cinema", T("Cinema (posters row)", "سينما (صف بوسترات)")), ("classic", T("Classic (programme list)", "كلاسيك (قائمة برامج)")), ("tech", T("Technical (signal, bitrate, encryption)", "تقني (الإشارة والبت ريت والتشفير)"))]))
 		self.menuBackdrop = NoSave(ConfigYesNo(default=bool(style.get("menu_backdrop", True))))
 		try:
 			from Components.Renderer.NGWallpaper import pictures
@@ -1598,6 +1598,15 @@ def openChannelInfo(session, **kwargs):
 		session.open(MessageBox, str(err), MessageBox.TYPE_ERROR, timeout=8)
 
 
+def openDish(session, **kwargs):
+	try:
+		from .channelinfo import NileGlassDish
+		session.open(NileGlassDish)
+	except Exception as err:
+		print("[NileGlass] dish:", err)
+		session.open(MessageBox, str(err), MessageBox.TYPE_ERROR, timeout=8)
+
+
 def openCapture(session, **kwargs):
 	try:
 		from .capture import openMenu
@@ -1658,6 +1667,7 @@ def Plugins(**kwargs):
 		PluginDescriptor(name=T("Search everything", "بحث في كل حاجة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openSearchAll),
 		PluginDescriptor(name=T("Notices", "الإشعارات"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openNotices),
 		PluginDescriptor(name=T("Channel info", "معلومات القناة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openChannelInfo),
+		PluginDescriptor(name=T("Dish alignment", "ضبط الطبق"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openDish),
 		PluginDescriptor(name=T("Screenshot / screen video", "لقطة شاشة / تسجيل الشاشة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=openCapture),
 		PluginDescriptor(name=T("Quick screenshot", "لقطة شاشة سريعة"), where=PluginDescriptor.WHERE_EXTENSIONSMENU, fnc=quickCapture),
 		PluginDescriptor(name=T("Emu center", "مركز الإيمو"), description=T("OSCam / NCam: readers, live status, log, CCcam.cfg import", "OSCam و NCam: السطور، الحالة المباشرة، السجل، تحويل CCcam.cfg"), where=PluginDescriptor.WHERE_PLUGINMENU, icon="emu.png", fnc=openCamCenter),

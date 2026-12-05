@@ -7,7 +7,7 @@ argv: SKINDIR"""
 import os, re, sys
 
 SK = sys.argv[1]
-FILES = [os.path.join(SK, "skin.xml")] + [os.path.join(SK, "layouts", f) for f in ("sib_classic.xml", "channels_simple.xml", "infobar_compact.xml")]
+FILES = [os.path.join(SK, "skin.xml")] + [os.path.join(SK, "layouts", f) for f in ("sib_classic.xml", "sib_tech.xml", "channels_simple.xml", "infobar_compact.xml")]
 PANEL_COLORS = ("bg", "background")
 NGFRAME = (40, 40, 1840, 1000)
 SIB_RECT = (12, 6, 1896, 1068)         # second infobar: panel just inside the screen

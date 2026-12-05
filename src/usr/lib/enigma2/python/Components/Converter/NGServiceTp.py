@@ -5,6 +5,9 @@
 #   <convert type="NGServiceTp">Line</convert>    ->  "11938 H 27500 5/6 · DVB-S2 8PSK · 13.0°E Hotbird"
 #   <convert type="NGServiceTp">Details</convert> ->  "Provider · HD · SID 1005 · TS 20700 · ON 366"
 #   Tuning / Orbital / Provider / Type / Ids : the single parts
+#   <convert type="NGServiceTp">Tech</convert>    ->  "Nagra · Viaccess  ·  عادةً 8.2 Mb/s 1920x1080 H.264 (ممتاز)"
+#   Crypt : the encryption systems (from the channel list / lamedb)
+#   Usual : the bitrate this channel usually had when you watched it (NGBitrate memory)
 # IPTV channels: the stream's address instead of the transponder.
 
 from enigma import eServiceCenter, eServiceReference, iServiceInformation
@@ -17,6 +20,108 @@ FEC = {0: "Auto", 1: "1/2", 2: "2/3", 3: "3/4", 4: "5/6", 5: "7/8", 6: "8/9", 7:
 MOD = {1: "QPSK", 2: "8PSK", 3: "QAM16", 4: "16APSK", 5: "32APSK"}
 TYPES = {1: "SD", 2: "Radio", 10: "Radio", 0x11: "HD", 0x16: "SD", 0x19: "HD", 0x1F: "UHD", 0x20: "UHD", 0x86: "HD"}
 SEP = "  ·  "
+LAMEDB = ("/etc/enigma2/lamedb", "/etc/enigma2/lamedb5")
+_caids = {"mtime": None, "map": {}}
+
+
+def _key(sid, tsid, onid, ns):
+	return (sid, tsid, onid, ns & 0xFFFF0000 if ns >> 16 not in (0xEEEE, 0xFFFF) else ns)
+
+
+def parseCaids(text, five=False):
+	"""lamedb text -> {(sid, tsid, onid, ns): [caid, ...]} (the C: entries)"""
+	out = {}
+	if five:
+		import re
+		for m in re.finditer(r'^s:([0-9a-f]+):([0-9a-f]+):([0-9a-f]+):([0-9a-f]+):\d+[^,]*,"[^"]*"(.*)$', text, re.M | re.I):
+			sid, ns, tsid, onid, rest = m.groups()
+			ids = [int(x[2:6], 16) for x in rest.split(",") if x.startswith("C:") and len(x) >= 6]
+			if ids:
+				out[_key(int(sid, 16), int(tsid, 16), int(onid, 16), int(ns, 16))] = ids
+		return out
+	sec = text.split("\nservices\n", 1)
+	if len(sec) < 2:
+		return out
+	lines = sec[1].split("\n")
+	i = 0
+	while i + 2 < len(lines) and lines[i] != "end":
+		p1 = lines[i].split(":")
+		if len(p1) >= 4:
+			try:
+				ids = [int(x[2:6], 16) for x in lines[i + 2].split(",") if x.startswith("C:") and len(x) >= 6]
+				if ids:
+					out[_key(int(p1[0], 16), int(p1[2], 16), int(p1[3], 16), int(p1[1], 16))] = ids
+			except ValueError:
+				pass
+		i += 3
+	return out
+
+
+def lamedbCaids(paths=LAMEDB):
+	import os
+	for p in paths:
+		try:
+			mt = os.stat(p).st_mtime
+		except OSError:
+			continue
+		if _caids["mtime"] != (p, mt):
+			try:
+				with open(p, encoding="utf-8", errors="ignore") as f:
+					_caids["map"] = parseCaids(f.read(), p.endswith("5"))
+			except Exception:
+				_caids["map"] = {}
+			_caids["mtime"] = (p, mt)
+		return _caids["map"]
+	return {}
+
+
+def systems(caids):
+	try:
+		from Components.Converter.NGEcm import systemName
+	except Exception:
+		return []
+	out = []
+	for c in caids or []:
+		n = systemName(c) or ("%04X" % c)
+		if n not in out:
+			out.append(n)
+	return out
+
+
+def usual(sref):
+	"""what NGBitrate remembers about this channel, or None"""
+	try:
+		from Components.Converter.NGBitrate import engine
+		mem = engine.memory.load()
+	except Exception:
+		return None
+	e = mem.get(sref)
+	if e is None:
+		head = ":".join(sref.upper().split(":")[:10])
+		for k, v in mem.items():
+			if ":".join(k.upper().split(":")[:10]) == head:
+				e = v
+				break
+	return e
+
+
+def usualText(e):
+	if not e or not e.get("avg"):
+		return ""
+	try:
+		from Components.Converter.NGBitrate import rate, verdict, QUALITY
+	except Exception:
+		return ""
+	w, h, codec = e.get("w") or 0, e.get("h") or 0, e.get("codec")
+	cname = codec if isinstance(codec, str) else ""
+	q, _bpp = verdict(e["avg"], w, h, 25, codec)
+	parts = ["عادةً " + rate(e["avg"])]
+	if w and h:
+		parts.append("%dx%d" % (w, h))
+	if cname:
+		parts.append(cname)
+	t = " ".join(parts)
+	return t + (" (%s)" % QUALITY[q] if q in QUALITY else "")
 
 
 def orbital(pos):
@@ -93,6 +198,24 @@ class NGServiceTp(Converter):
 					return ""
 				t, o = tuning(tp), orbital(tp.get("orbital_position"))
 				return {"Tuning": t, "Orbital": o}.get(m, SEP.join(p for p in (t, o) if p))
+			if m in ("Tech", "Crypt", "Usual"):
+				parts = []
+				if m in ("Tech", "Crypt") and not stream:
+					caids = None
+					try:
+						caids = info and info.getInfoObject(ref, iServiceInformation.sCAIDs)
+					except Exception:
+						caids = None
+					if not caids:
+						caids = lamedbCaids().get(_key(ref.getUnsignedData(1), ref.getUnsignedData(2), ref.getUnsignedData(3), ref.getUnsignedData(4)))
+					names = systems(caids if isinstance(caids, (list, tuple)) else [])
+					if names:
+						parts.append(" · ".join(names[:4]))
+				if m in ("Tech", "Usual"):
+					u = usualText(usual(ref.toString()))
+					if u:
+						parts.append(u)
+				return SEP.join(parts)
 			parts = []
 			if m in ("Details", "Provider"):
 				prov = info.getInfoString(ref, iServiceInformation.sProvider) if info else ""

@@ -19,10 +19,13 @@
 #   Reader / From / Pid / Prov / Chid   those lines of ecm.info (reader name, server address, ECM PID ...)
 #   Caids    every encryption system the channel is sent with ("Conax · Nagra · Viaccess")
 #   Brief    the system and the line that opened it ("NDS  ·  Server-1") - the infobar
+#   Stats    "متوسط 320 ms · أسرع 180 · أبطأ 900 (آخر 12)" - the ECM times of this channel
+#   Graph    for the NGBitrateGraph renderer (mode="high": slow answers are marked)
 #
 # /tmp is a RAM disk, so reading the small file once a second costs nothing;
 # it is only parsed again when it changed.
 
+import collections
 import os
 import re
 import time
@@ -43,6 +46,7 @@ SYSTEMS = (
 )
 
 _cache = {"mtime": None, "info": {}, "raw": ""}
+_hist = {"ref": None, "ms": collections.deque(maxlen=60)}     # ECM times of the channel playing
 
 
 def systemName(caid):
@@ -73,7 +77,27 @@ def readEcm():
 		except Exception:
 			pass
 		_cache.update(mtime=mtime, info=info, raw=raw)
+		ms = ecmMs(info)
+		if ms:
+			_hist["ms"].append(ms)
 	return _cache["mtime"], _cache["info"], _cache["raw"]
+
+
+def ecmMs(info):
+	t = (info.get("ecm time") or info.get("ecmtime") or "").replace("msec", "").replace("ms", "").strip()
+	try:
+		v = float(t.split()[0])
+		return int(v * 1000 if v < 20 else v)
+	except (ValueError, IndexError):
+		return 0
+
+
+def ecmStats(values):
+	"""-> text: average, fastest, slowest of the last ECM times"""
+	v = [x for x in values if x > 0]
+	if len(v) < 2:
+		return ""
+	return "متوسط %d ms   ·   أسرع %d   ·   أبطأ %d   (آخر %d)" % (sum(v) // len(v), min(v), max(v), len(v))
 
 
 def currentCam():
@@ -99,7 +123,16 @@ def currentCam():
 
 
 class NGEcm(Poll, Converter):
-	TYPES = ("state", "caid", "source", "protocol", "hops", "time", "line", "raw", "cam", "reader", "from", "pid", "prov", "chid", "caids", "brief")
+	@property
+	def history(self):
+		return list(_hist["ms"])
+
+	@property
+	def usualAvg(self):
+		v = [x for x in _hist["ms"] if x > 0]
+		return sum(v) // len(v) if v else 0
+
+	TYPES = ("state", "caid", "source", "protocol", "hops", "time", "line", "raw", "cam", "reader", "from", "pid", "prov", "chid", "caids", "brief", "stats", "statsshort", "graph")
 
 	def __init__(self, type):
 		Converter.__init__(self, type)
@@ -135,6 +168,18 @@ class NGEcm(Poll, Converter):
 		if ref != self.lastRef:
 			self.lastRef = ref
 			self.zapTime = time.time()
+		if ref != _hist["ref"]:          # another channel: its own history
+			_hist["ref"] = ref
+			_hist["ms"].clear()
+		if self.type in ("stats", "statsshort"):
+			if not self._crypted(info):
+				return ""
+			if self.type == "statsshort":
+				v = [x for x in _hist["ms"] if x > 0]
+				return ("متوسط %d  ·  أبطأ %d ms" % (sum(v) // len(v), max(v))) if len(v) >= 2 else ""
+			return ecmStats(_hist["ms"])
+		if self.type == "graph":
+			return ""
 		crypted = self._crypted(info)
 		if self.type == "caids":
 			return self._caids(info) if crypted else ""

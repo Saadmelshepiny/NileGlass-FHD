@@ -321,11 +321,12 @@ screens.append(full("NileGlassUpcoming", up))
 fp = ['\t<screen name="NileGlassFilm" position="0,0" size="1920,1080" backgroundColor="transparent" flags="wfNoBorder">',
 	'\t\t<eLabel position="0,0" size="1920,1080" backgroundColor="#00060709" zPosition="-30"/>',
 	'\t\t<widget name="backdrop" position="0,0" size="1920,1080" scale="1" zPosition="-20"/>',
-	'\t\t<eLabel position="0,0" size="1920,1080" backgroundColor="#38060709" zPosition="-15"/>',
+	'\t\t<ePixmap pixmap="NileGlass_FHD/ui/film_shade.png" position="0,0" size="1920,1080" scale="1" alphatest="blend" zPosition="-15"/>',
 	'\t\t<eLabel position="0,0" size="1920,3" backgroundColor="lineAccent" zPosition="-9"/>',
 	'\t\t<eLabel position="76,76" size="368,548" backgroundColor="posterBorder" zPosition="1"/>',
 	'\t\t<ePixmap pixmap="NileGlass_FHD/ui/noposter.png" position="80,80" size="360,540" scale="1" zPosition="2"/>',
 	'\t\t<widget name="poster" position="80,80" size="360,540" scale="1" zPosition="3"/>',
+	'\t\t<widget name="logo" position="480,40" size="900,106" alphatest="blend" zPosition="2"/>',
 	'\t\t<widget name="title" position="480,76" size="1360,70" font="Medium;54" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="left" valign="center" noWrap="1"/>',
 	'\t\t<widget name="original" position="480,148" size="1360,40" font="Regular;30" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center" noWrap="1"/>',
 	'\t\t<widget name="facts" position="480,192" size="1360,42" font="Regular;30" foregroundColor="gold" backgroundColor="bg" transparent="1" halign="left" valign="center" noWrap="1"/>',
@@ -341,7 +342,7 @@ for i in range(6):
 fp += ['\t\t<widget name="showings_title" position="1240,640" size="600,40" font="ArabicBold;28" foregroundColor="accent" backgroundColor="bg" transparent="1" halign="left"/>',
 	'\t\t<eLabel position="1236,684" size="608,316" backgroundColor="bgCard" zPosition="-1"/>',
 	'\t\t<widget source="showings" render="Listbox" position="1240,688" size="600,308" backgroundColor="bgCard" foregroundColor="fg" foregroundColorSelected="white" backgroundColorSelected="bgSel" scrollbarMode="showOnDemand" scrollbarWidth="6" scrollbarSliderForegroundColor="accent" transparent="1"><convert type="TemplatedMultiContent">{"template": [MultiContentEntryText(pos=(14, 0), size=(250, 44), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=0, color="#f2c94c", color_sel="#ffffff"), MultiContentEntryText(pos=(270, 0), size=(316, 44), font=0, flags=RT_HALIGN_LEFT|RT_VALIGN_CENTER, text=1)], "fonts": [gFont("Regular", 26)], "itemHeight": 44}</convert></widget>',
-	'\t\t<eLabel text="أعلى/أسفل: اختيار الميعاد     OK: تحويل     الأحمر: تسجيل" position="80,1010" size="1760,40" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center"/>',
+	'\t\t<eLabel text="أعلى/أسفل: اختيار الميعاد     OK: تحويل     الأحمر: تسجيل     الأصفر: فكّرني قبلها بدقيقة" position="80,1010" size="1760,40" font="Regular;24" foregroundColor="fgDim" backgroundColor="bg" transparent="1" halign="left" valign="center"/>',
 	'\t</screen>']
 screens.append("\n".join(fp))
 
@@ -581,8 +582,10 @@ for x, kind, db, capt in ((1000, "SNR", "SNRdB", "SNR"), (1600, "AGC", None, "AG
 		_ci_w(FS, [("FrontendInfo", kind)], x, 404, 200, 50, "Medium;40", "fg", 'halign="center" valign="center" noWrap="1" zPosition="2"')]
 	if db:
 		_ch.append(_ci_w(FS, [("FrontendInfo", db)], x, 526, 200, 34, "Regular;26", "accent", 'halign="center" valign="center" noWrap="1"'))
-_ch += ['<widget source="%s" render="FixedLabel" text="الإشارة ثابتة (Lock)" position="1220,380" size="360,50" font="Medium;28" foregroundColor="green" backgroundColor="bgCard" transparent="1" halign="center" valign="center"><convert type="FrontendInfo">LOCK</convert><convert type="ConditionalShowHide"/></widget>' % FS,
-	_ci_l("BER", 1220, 440, 120, 40, "Regular;24", "fgDim", "right"), _ci_w(FS, [("FrontendInfo", "BER")], 1350, 440, 230, 40, "Medium;26", "fg"),
+_ch += ['<widget source="%s" render="FixedLabel" text="الإشارة ثابتة (Lock)" position="1210,330" size="380,46" font="Medium;28" foregroundColor="green" backgroundColor="bgCard" transparent="1" halign="center" valign="center"><convert type="FrontendInfo">LOCK</convert><convert type="ConditionalShowHide"/></widget>' % FS,
+	_ci_l("BER", 1210, 380, 150, 38, "Regular;24", "fgDim", "right"), _ci_w(FS, [("FrontendInfo", "BER")], 1370, 380, 220, 38, "Medium;26", "fg"),
+	_ci_l("الموالف", 1210, 422, 150, 38, "Regular;24", "fgDim", "right"), _ci_w(FS, [("NGTuners", "This")], 1370, 422, 220, 38, "Medium;26", "accent"),
+	_ci_w(FS, [("NGTuners", "Others")], 1210, 462, 380, 34, "Regular;22", "fgDim", 'halign="center" valign="center" noWrap="1"'),
 	# picture and sound
 	card(960, 580, 880, 126),
 	_ci_w(CS, [("NGBitrate", "Format")], 990, 590, 830, 44, "Medium;28", "fg"),
@@ -591,18 +594,63 @@ _ch += ['<widget source="%s" render="FixedLabel" text="الإشارة ثابتة
 	_ci_w(CS, [("NGBitrate", "Quality.good")], 1690, 640, 140, 52, "Medium;28", "green", 'halign="right" valign="center" noWrap="1"'),
 	_ci_w(CS, [("NGBitrate", "Quality.ok")], 1690, 640, 140, 52, "Medium;28", "gold", 'halign="right" valign="center" noWrap="1"'),
 	_ci_w(CS, [("NGBitrate", "Quality.low")], 1690, 640, 140, 52, "Medium;28", "red", 'halign="right" valign="center" noWrap="1"'),
-	# the service's numbers
-	'<eLabel position="80,722" size="1760,52" backgroundColor="bgSel" zPosition="-4" cornerRadius="12"/>',
-	_ci_w(CS, [("PliExtraInfo", "PIDInfo")], 100, 722, 1720, 52, "Medium;26", "fg", 'halign="center" valign="center" noWrap="1"', "bgSel")]
+	# internet channels: the address and the player instead of the transponder and the signal
+	'<widget source="%s" render="FixedLabel" text="قناة إنترنت (IPTV)" position="82,356" size="856,348" font="Medium;34" foregroundColor="accent" backgroundColor="bgCard" halign="center" valign="top" zPosition="3"><convert type="NGStream">Only</convert></widget>' % CS,
+	_ci_w(CS, [("NGStreamInfo", "Host"), ("NGStream", "Only")], 100, 440, 820, 50, "Medium;32", "fg", 'halign="center" valign="center" noWrap="1" zPosition="4"'),
+	_ci_w(CS, [("NGStreamInfo", "Kind"), ("NGStream", "Only")], 100, 500, 820, 44, "Regular;28", "fgDim", 'halign="center" valign="center" noWrap="1" zPosition="4"'),
+	'<widget source="%s" render="FixedLabel" text="مفيش موالف: القناة جاية من الإنترنت" position="962,308" size="876,256" font="Medium;30" foregroundColor="fgDim" backgroundColor="bgCard" halign="center" valign="top" zPosition="3"><convert type="NGStream">Only</convert></widget>' % CS,
+	'<widget source="%s" render="FixedLabel" text="التحميل دلوقتي" position="1000,420" size="400,50" font="Regular;26" foregroundColor="fgDim" backgroundColor="bgCard" transparent="1" halign="right" valign="center" zPosition="4"><convert type="NGStream">Only</convert></widget>' % CS,
+	_ci_w(CS, [("NGStreamInfo", "Net"), ("NGStream", "Only")], 1420, 420, 380, 50, "Medium;34", "accent", 'halign="left" valign="center" noWrap="1" zPosition="4"'),
+	# the service's numbers and the HDMI output
+	'<eLabel position="80,720" size="1760,84" backgroundColor="bgSel" zPosition="-4" cornerRadius="12"/>',
+	_ci_w(CS, [("PliExtraInfo", "PIDInfo")], 100, 724, 1720, 38, "Medium;26", "fg", 'halign="center" valign="center" noWrap="1"', "bgSel"),
+	_ci_l("مخرج HDMI", 100, 762, 220, 38, "Regular;22", "fgDim", "right", "bgSel"),
+	_ci_w(CS, [("NGOutput", "Line")], 340, 762, 1480, 38, "Regular;24", "fg", 'halign="left" valign="center" noWrap="1"', "bgSel")]
 # bottom cards
 for i, (capt, csrc, conv, font) in enumerate((("القمر", CS, [("PliExtraInfo", "OrbitalPosition")], "Medium;36"), ("الباقة", CS, [("ServiceName", "Provider")], "Medium;30"),
-		("التشفير", CS, [("NGEcm", "Caids")], "Medium;26"), ("الإيمو", CS, [("NGEcm", "Cam")], "Medium;28"), ("معدل البت", CS, [("NGBitrate", "Compact")], "Medium;24"))):
+		("التشفير", CS, [("NGEcm", "Caids")], "Medium;26"), ("الإيمو", CS, [("NGEcm", "Cam")], "Medium;28"), ("وقت الـ ECM", None, None, None))):
 	x = 80 + i * 356
-	_ch += [card(x, 790, 340, 136),
-		'<eLabel position="%d,790" size="340,40" backgroundColor="bgSel" zPosition="-4" cornerRadius="16"/>' % x,
-		_ci_l(capt, x, 790, 340, 40, "Medium;24", "accent", "center", "bgSel"),
-		_ci_w(csrc, conv, x + 10, 836, 320, 82, font, "fg", 'halign="center" valign="center"')]
+	_ch += [card(x, 816, 340, 120),
+		'<eLabel position="%d,816" size="340,38" backgroundColor="bgSel" zPosition="-4" cornerRadius="16"/>' % x,
+		_ci_l(capt, x, 816, 340, 38, "Medium;24", "accent", "center", "bgSel")]
+	if conv and i < 3:     # a logo from your own folders when there is one (Components/NileGlassLogos.py), else the text
+		kind = ("sat", "provider", "crypt")[i]
+		_ch.append('<widget source="%s" render="NGLogoPixmap" position="%d,860" size="320,70" alphatest="blend" zPosition="2">%s<convert type="NGLogo">%s</convert></widget>'
+			% (csrc, x + 10, "".join('<convert type="%s">%s</convert>' % cv for cv in conv), kind))
+		_ch.append(_ci_w(csrc, conv + [("NGLogo", kind + ",text")], x + 10, 858, 320, 74, font, "fg", 'halign="center" valign="center"'))
+	elif conv:
+		_ch.append(_ci_w(csrc, conv, x + 10, 858, 320, 74, font, "fg", 'halign="center" valign="center"'))
+	else:          # the ECM times of this channel: bars (slow answers marked) and the numbers
+		_ch += ['<widget source="%s" render="NGBitrateGraph" position="%d,860" size="320,40" mode="high" barColor="#2ec4e6" dropColor="#e23b3b" emptyColor="#e23b3b" backColor="#121b26" lineColor="#8a94a0"><convert type="NGEcm">Graph</convert></widget>' % (CS, x + 10),
+			_ci_w(CS, [("NGEcm", "StatsShort")], x + 10, 902, 320, 30, "Regular;22", "fg", 'halign="center" valign="center" noWrap="1"')]
 screens.append(full("NileGlassChannelInfo", _ch))
+
+# ---- aligning the dish (NileGlassSetup/channelinfo.py NileGlassDish): big signal, its last minute, the best reading
+SG = "signal"
+_dz = ['<widget source="%s" render="NGRing" position="110,160" size="440,440" alphatest="blend" zPosition="1"><convert type="FrontendInfo">SNR</convert></widget>' % SG,
+	_ci_l("SNR", 110, 250, 440, 44, "Regular;30", "fgDim", "center", "bg"),
+	_ci_w(SG, [("FrontendInfo", "SNR")], 110, 300, 440, 130, "Medium;110", "fg", 'halign="center" valign="center" noWrap="1" zPosition="2"', "bg"),
+	_ci_w(SG, [("FrontendInfo", "SNRdB")], 110, 430, 440, 50, "Medium;36", "accent", 'halign="center" valign="center" noWrap="1" zPosition="2"', "bg"),
+	card(620, 160, 1220, 440),
+	'<widget source="%s" render="NGRing" position="650,190" size="220,220" alphatest="blend" zPosition="1"><convert type="FrontendInfo">AGC</convert></widget>' % SG,
+	_ci_l("AGC", 650, 240, 220, 34, "Regular;24", "fgDim", "center"),
+	_ci_w(SG, [("FrontendInfo", "AGC")], 650, 276, 220, 70, "Medium;52", "fg", 'halign="center" valign="center" noWrap="1" zPosition="2"'),
+	'<widget source="%s" render="FixedLabel" text="الإشارة ثابتة (Lock)" position="900,190" size="900,60" font="Medium;40" foregroundColor="green" backgroundColor="bgCard" transparent="1" halign="left" valign="center"><convert type="FrontendInfo">LOCK</convert><convert type="ConditionalShowHide"/></widget>' % SG,
+	_ci_w(SG, [("NGSignal", "Best")], 900, 260, 600, 56, "Medium;40", "gold"),
+	_ci_w(SG, [("NGSignal", "Trend")], 1500, 260, 300, 56, "Medium;40", "accent", 'halign="right" valign="center" noWrap="1"'),
+	_ci_l("BER", 900, 330, 120, 44, "Regular;28"), _ci_w(SG, [("FrontendInfo", "BER")], 1030, 330, 300, 44, "Medium;30", "fg"),
+	_ci_l("الموالف", 1340, 330, 140, 44, "Regular;28"), _ci_w(SG, [("NGTuners", "This")], 1490, 330, 330, 44, "Medium;30", "accent"),
+	'<eLabel position="650,430" size="1160,1" backgroundColor="line"/>',
+	_ci_w(CS, [("ServiceName", "Name")], 650, 446, 560, 50, "Medium;34", "fg"),
+	_ci_w(CS, [("PliExtraInfo", "OrbitalPosition")], 1220, 446, 600, 50, "Medium;34", "gold", 'halign="right" valign="center" noWrap="1"'),
+	_ci_w(CS, [("PliExtraInfo", "TransponderFrequencyMHz")], 650, 510, 300, 50, "Regular;30", "fg"),
+	_ci_w(CS, [("PliExtraInfo", "TransponderPolarization")], 960, 510, 160, 50, "Regular;30", "fg"),
+	_ci_w(CS, [("PliExtraInfo", "TransponderSymbolRate")], 1130, 510, 260, 50, "Regular;30", "fg"),
+	_ci_w(CS, [("PliExtraInfo", "TunerSystem")], 1400, 510, 420, 50, "Regular;30", "fgDim", 'halign="right" valign="center" noWrap="1"'),
+	_ci_l("الإشارة في آخر دقيقة   ·   الخط = أحسن قراءة", 80, 620, 1200, 36, "Regular;24", "fgDim", "left", "bg"),
+	'<widget source="%s" render="NGBitrateGraph" position="80,660" size="1760,220" barColor="#2ec4e6" dropColor="#f0c419" emptyColor="#e23b3b" backColor="#121b26" lineColor="#f0c419"><convert type="NGSignal">Graph</convert></widget>' % SG,
+	_ci_l("حرّك الطبق ببطء وراقب الرقم: لما يوصل لأعلى حاجة ويبدأ يقل، ارجع خطوة صغيرة   ·   الأصفر: نبدأ من جديد", 80, 892, 1760, 40, "Regular;22", "fgMute", "center", "bg")]
+screens.append(full("NileGlassDish", _dz))
 
 
 # ---- bitrate viewer (NileGlassSetup/cambar.py): Mb/s, quality, last minute, this channel's usual

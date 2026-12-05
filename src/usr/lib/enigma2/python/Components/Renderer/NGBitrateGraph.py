@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-# NileGlass FHD - the last minute of the video bitrate as bars (one per second).
+# NileGlass FHD - the last minute of a value as bars: the video bitrate (one per
+# second), the ECM times, the signal while aligning the dish.
 #   <widget source="session.CurrentService" render="NGBitrateGraph" position=".." size="900,120"
 #       barColor="#2ec4e6" dropColor="#f0c419" emptyColor="#e23b3b" backColor="#101820" lineColor="#5a6470">
 #       <convert type="NGBitrate">Graph</convert>
@@ -32,11 +33,14 @@ class NGBitrateGraph(Renderer):
 		self.size = (900, 120)
 		self.colors = {"bar": 0x2ec4e6, "drop": 0xf0c419, "empty": 0xe23b3b, "back": 0x101820, "line": 0x5a6470}
 		self.last = None
+		self.mode = "low"          # "low": bars under half the average are marked; "high": bars over 1.5 x (slow ECM answers)
 
 	def applySkin(self, desktop, parent):
 		attribs = []
 		for (attrib, value) in self.skinAttributes or []:
-			if attrib in ("barColor", "dropColor", "emptyColor", "backColor", "lineColor"):
+			if attrib == "mode":
+				self.mode = value.strip().lower()
+			elif attrib in ("barColor", "dropColor", "emptyColor", "backColor", "lineColor"):
 				self.colors[attrib[:-5]] = _col(value, self.colors[attrib[:-5]])
 			else:
 				if attrib == "size":
@@ -86,7 +90,8 @@ class NGBitrateGraph(Renderer):
 				c.fillRect(eRect(x, h - 4, bw - 1, 4), gRGB(self.colors["empty"]))
 				continue
 			bh = max(2, int(h * val / top))
-			color = self.colors["drop"] if avg and val < avg * 0.5 else self.colors["bar"]
+			marked = (val > avg * 1.5) if self.mode == "high" else (val < avg * 0.5)
+			color = self.colors["drop"] if avg and marked else self.colors["bar"]
 			c.fillRect(eRect(x, h - bh, bw - 1, bh), gRGB(color))
 		if usual:
 			y = h - int(h * usual / top)

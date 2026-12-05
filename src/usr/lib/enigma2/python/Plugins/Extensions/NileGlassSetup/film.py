@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-# NileGlass FHD - full film page: backdrop, poster, ratings, story, cast with
-# photos and every showing of the film on your channels this week.
+# NileGlass FHD - full film page: backdrop, poster, the film's own title logo
+# (TMDB, when it has one), ratings, story, cast with photos and every showing
+# of the film on your channels this week.
 #   up/down : choose a showing     OK / green : zap     red : record
+#   yellow  : remind me (switch to the channel a minute before)
 # All pictures and data are fetched in background threads.
 
 import os
@@ -40,16 +42,17 @@ class NileGlassFilm(Screen):
 			self[n] = Label("")
 		self["backdrop"] = Pixmap()
 		self["poster"] = Pixmap()
+		self["logo"] = Pixmap()
 		for i in range(CAST):
 			self["cast%d" % i] = Pixmap()
 			self["castname%d" % i] = Label("")
 		self["showings"] = List([])
 		self["key_red"] = StaticText("تسجيل")
 		self["key_green"] = StaticText("تحويل")
-		self["key_yellow"] = StaticText("")
+		self["key_yellow"] = StaticText("فكّرني")
 		self["key_blue"] = StaticText("")
 		self["actions"] = ActionMap(["OkCancelActions", "ColorActions", "DirectionActions"], {
-			"ok": self.zap, "green": self.zap, "red": self.record, "cancel": self.close,
+			"ok": self.zap, "green": self.zap, "red": self.record, "yellow": self.remind, "cancel": self.close,
 			"up": lambda: self["showings"].up(), "down": lambda: self["showings"].down()}, -1)
 		self.onLayoutFinish.append(self.load)
 		self.onClose.append(self.cleanup)
@@ -63,6 +66,15 @@ class NileGlassFilm(Screen):
 		self["title"].setText(self.title_)
 		self["backdrop"].hide()
 		self["poster"].hide()
+		self["logo"].hide()
+		try:
+			from enigma import BT_SCALE, BT_KEEP_ASPECT_RATIO, BT_HALIGN_LEFT, BT_VALIGN_CENTER
+			self["logo"].instance.setPixmapScaleFlags(BT_SCALE | BT_KEEP_ASPECT_RATIO | BT_HALIGN_LEFT | BT_VALIGN_CENTER)
+		except Exception:
+			try:
+				self["logo"].instance.setScale(1)
+			except Exception:
+				pass
 		for i in range(CAST):
 			self["cast%d" % i].hide()
 		posters.request(self.name, self.gotPoster)
@@ -115,9 +127,16 @@ class NileGlassFilm(Screen):
 		people = (d.get("people") or [])[:CAST]
 		for i, p in enumerate(people):
 			self["castname%d" % i].setText(p[0] + (("\n" + p[1]) if p[1] else ""))
-		threading.Thread(target=self._photos, args=(people,), name="NileGlass-film", daemon=True).start()
+		threading.Thread(target=self._photos, args=(people, meta), name="NileGlass-film", daemon=True).start()
 
-	def _photos(self, people):
+	def _photos(self, people, meta=None):
+		try:
+			logo = posters.titleLogo(meta) if meta else None
+		except Exception as err:
+			log("title logo:", err)
+			logo = None
+		if logo:
+			callInUiThread(self._logo, logo)
 		for i, p in enumerate(people):
 			try:
 				path = posters.personImage(p[2]) if len(p) > 2 else None
@@ -126,6 +145,13 @@ class NileGlassFilm(Screen):
 				path = None
 			if path:
 				callInUiThread(self._photo, i, path)
+
+	def _logo(self, path):
+		w = self["logo"]
+		if w.instance:
+			w.instance.setPixmapFromFile(path)
+			w.show()
+			self["title"].hide()
 
 	def _photo(self, i, path):
 		w = self["cast%d" % i]
@@ -188,3 +214,26 @@ class NileGlassFilm(Screen):
 				addTimerFromEvent(self.session, None, event, ServiceReference(cur[2]))
 		except Exception as err:
 			log("film record:", err)
+
+	def remind(self):
+		"""a zap timer a minute before the chosen showing"""
+		cur = self.current()
+		if not cur:
+			return
+		from Screens.MessageBox import MessageBox
+		try:
+			from RecordTimer import RecordTimerEntry
+			from ServiceReference import ServiceReference
+			begin = int(cur[4])
+			if begin <= time.time():
+				self.session.open(MessageBox, "الميعاد ده شغال دلوقتي، اضغط OK للتحويل.", MessageBox.TYPE_INFO, timeout=5)
+				return
+			when = max(int(time.time()) + 30, begin - 60)
+			timer = RecordTimerEntry(ServiceReference(cur[2]), when, when + 1, self.title_, "تذكير من NileGlass", cur[3], justplay=True)
+			conflicts = self.session.nav.RecordTimer.record(timer)
+			if conflicts:
+				raise RuntimeError("فيه مؤقت تاني في نفس الوقت")
+			self.session.open(MessageBox, "تمام: هيحوّل على %s الساعة %s" % (cur[1], time.strftime("%H:%M", time.localtime(when))), MessageBox.TYPE_INFO, timeout=5)
+		except Exception as err:
+			log("film remind:", err)
+			self.session.open(MessageBox, "التذكير ما اتعملش: %s" % err, MessageBox.TYPE_ERROR, timeout=6)

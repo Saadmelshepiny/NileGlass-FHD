@@ -1504,6 +1504,45 @@ class PosterService:
 			return p
 		return self._saveImage("https://image.tmdb.org/t/p/w185" + quote(profilePath), p, 300 * 1024)
 
+	@staticmethod
+	def pickLogo(logos, lang="ar", original=""):
+		"""the title logo to show: Arabic, then the film's own language, then English,
+		then one without language; PNG only, the best voted of its group"""
+		logos = [x for x in logos or [] if (x.get("file_path") or "").lower().endswith(".png")]
+		for code in (lang, original, "en", None):
+			if code == "" or (code is not None and not code):
+				continue
+			group = [x for x in logos if (x.get("iso_639_1") or None) == code]
+			if group:
+				group.sort(key=lambda x: (-(x.get("vote_average") or 0), -(x.get("width") or 0)))
+				return group[0]["file_path"]
+		return ""
+
+	def titleLogo(self, meta):
+		"""Blocking (worker threads only): local PNG of the film's title logo (TMDB), or None."""
+		if not meta or meta.get("source") == "tvmaze" or not meta.get("id") or not self.apiKey or not getattr(self, "peopleDir", None):
+			return None
+		d = os.path.join(os.path.dirname(self.peopleDir), "logo")
+		kind = meta.get("type") or "movie"
+		name = "%s_%s" % (kind, meta["id"])
+		path, none = os.path.join(d, name + ".png"), os.path.join(d, name + ".none")
+		if os.path.isfile(path):
+			return path
+		if os.path.isfile(none) and time.time() - os.path.getmtime(none) < 14 * 86400:
+			return None
+		try:
+			os.makedirs(d, exist_ok=True)
+			r = self._tmdb("%s/%s/images" % (kind, meta["id"]), {"include_image_language": ",".join(x for x in (self.language, meta.get("original_language"), "en", "null") if x)})
+			fp = self.pickLogo(r.get("logos"), self.language, meta.get("original_language") or "")
+			if fp and self._saveImage("https://image.tmdb.org/t/p/w500" + quote(fp), path, 1024 * 1024):
+				self._trimDir(d, 200, ".png")
+				return path
+			with open(none, "w") as f:
+				f.write("")
+		except Exception as err:
+			log("title logo:", err)
+		return None
+
 	def _trimCache(self):
 		if getattr(self, "thumbDir", None):
 			self._trimDir(self.thumbDir, self.maxFiles, ".jpg")
