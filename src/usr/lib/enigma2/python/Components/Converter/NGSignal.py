@@ -32,6 +32,8 @@ def add(percent, now=None):
 
 def trend():
 	h = list(_store["hist"])
+	if h and h[-1] <= 0:
+		return "مفيش إشارة"
 	if len(h) < 6:
 		return ""
 	a, b = sum(h[-6:-3]) / 3.0, sum(h[-3:]) / 3.0

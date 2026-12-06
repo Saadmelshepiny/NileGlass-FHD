@@ -9,6 +9,8 @@
 # with no data in the empty colour; the thin line is this channel's usual average
 # (from earlier days) when it is known.  Drawn only when a new second arrives.
 
+import time
+
 from enigma import eCanvas, eRect, eSize, gRGB
 
 from Components.Renderer.Renderer import Renderer
@@ -33,6 +35,7 @@ class NGBitrateGraph(Renderer):
 		self.size = (900, 120)
 		self.colors = {"bar": 0x2ec4e6, "drop": 0xf0c419, "empty": 0xe23b3b, "back": 0x101820, "line": 0x5a6470}
 		self.last = None
+		self.drawn = 0.0
 		self.mode = "low"          # "low": bars under half the average are marked; "high": bars over 1.5 x (slow ECM answers)
 
 	def applySkin(self, desktop, parent):
@@ -78,9 +81,16 @@ class NGBitrateGraph(Renderer):
 		key = (len(hist), hist[-1] if hist else None, usual)
 		if key == self.last:
 			return
+		now = time.monotonic()
+		if self.last is not None and now - self.drawn < 0.5:      # at most twice a second
+			return
 		self.last = key
+		self.drawn = now
 		w, h = self.size
 		c = self.instance
+		# a new picture every time: drawing into the old one is not always shown
+		# on the box (only the first picture was), a new one always repaints
+		c.setSize(eSize(w, h))
 		c.fillRect(eRect(0, 0, w, h), gRGB(self.colors["back"]))
 		if not hist:
 			return

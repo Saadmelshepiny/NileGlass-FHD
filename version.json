@@ -10,10 +10,10 @@
     "sha256": "1887326177baf7c747776dcae701bda4ad86ae900eec319dd9433d859615cf5d"
   },
   "beta": {
-    "version": "4.2.1",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.2.1_all.ipk",
-    "sha256": "686d913825dc2e994da1dee0c17013bf3d0bf18f8d3136f246f716464d3cfe17",
-    "notes_ar": "إصلاح: حلقات الإشارة بقت على مقاس مكانها والكلام جواها، رسم الإشارة في ضبط الطبق ورسم البت ريت بيظهروا بعرضهم الكامل، الموالف الشغال بيظهر صح، وقراءة ملف القنوات بقت في الخلفية عشان قائمة القنوات متعلّقش",
-    "notes_en": "Fix: signal rings fit their place, dish signal and bitrate graphs use their full size, the active tuner shows, lamedb is read in the background"
+    "version": "4.2.2",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.2.2_all.ipk",
+    "sha256": "ba0c3eab5b1b41cf076e842b335027440167b5203c8a7c7bf3952c791eb1d24f",
+    "notes_ar": "إصلاح: رسم الإشارة ورسم البت ريت ووقت الـ ECM بيتحدّثوا على طول بدل ما يقفوا عند أول عمود، وضبط الطبق بيقول (مفيش إشارة) لما الإشارة تقع",
+    "notes_en": "Fix: the signal, bitrate and ECM graphs keep updating instead of freezing on the first bar; dish screen says when there is no signal"
   }
 }
