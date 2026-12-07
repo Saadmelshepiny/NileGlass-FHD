@@ -772,6 +772,11 @@ class NileGlassSetup(Setup):
 			with open(tmp, "w", encoding="utf-8") as f:
 				f.write(TEMPLATE.format(**self.settingsValues()))
 			os.replace(tmp, CONF_FILE)
+			try:
+				from .doctor import snapshot
+				snapshot("save")                # in /etc and on the hard disk (survives a new image)
+			except Exception as err:
+				print("[NileGlass] snapshot:", err)
 			lookNew = Style.readStyle() if Style else {}
 			lookChanged = any(lookOld.get(k) != lookNew.get(k) for k in lookNew if k not in ("translate", "ok_upcoming"))
 			global OK_UPCOMING
@@ -892,6 +897,7 @@ class NileGlassSetup(Setup):
 			(T("Plugins report (who holds the GUI)", "كشف حساب الإضافات (مين بيوقّف الواجهة)"), "plugcard"),
 			(T("Screens the skin does not draw yet", "شاشات السكين لسه مش بيرسمها"), "unskinned"),
 			(T("Emu center (OSCam / NCam)", "مركز الإيمو (OSCam / NCam)"), "emu"),
+			(T("Who is holding the tuners", "مين ماسك الموالفات؟"), "tunerwho"),
 			(T("Check for updates", "التحقق من التحديثات"), "update"),
 			(T("Download posters of the bouquets now", "تحميل بوسترات الباقات الآن"), "prefetch"),
 			(T("Backup settings", "نسخة احتياطية للإعدادات"), "backup"),
@@ -994,6 +1000,9 @@ class NileGlassSetup(Setup):
 			self.session.open(NileGlassLines, text, "شاشات بشكلها القديم")
 		elif action == "emu":
 			openCamCenter(self.session)
+		elif action == "tunerwho":
+			from .tunerwho import openScreen
+			openScreen(self.session)
 		elif action == "crashes":
 			from .crashguard import scan, save, text
 			from .textlines import NileGlassLines
@@ -1446,6 +1455,11 @@ def sessionstart(reason, session=None, **kwargs):
 						lineWatch.start()
 				except Exception as err:
 					print("[NileGlass] notices:", err)
+				try:
+					from .keepsafe import start as keepsafeStart
+					keepsafeStart(session)
+				except Exception as err:
+					print("[NileGlass] keepsafe:", err)
 				try:
 					from .studio import start as studioStart
 					studioStart(session)

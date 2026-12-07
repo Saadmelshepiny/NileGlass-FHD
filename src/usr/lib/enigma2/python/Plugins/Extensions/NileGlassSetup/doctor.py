@@ -29,8 +29,13 @@ def snapshot(reason="manual"):
 			v = installedVersion()
 		except Exception:
 			v = "?"
+		last = snapshots()
+		if last and _same(last[0][0], CONF):        # nothing changed since the last copy
+			_mirror(last[0][0])
+			return last[0][0]
 		dst = os.path.join(SNAP_DIR, "%s_v%s_%s.conf" % (time.strftime("%Y%m%d-%H%M%S"), v, reason))
 		shutil.copyfile(CONF, dst)
+		_mirror(dst)
 		for old in snapshots()[KEEP_SNAPS:]:
 			try:
 				os.remove(old[0])
@@ -40,6 +45,23 @@ def snapshot(reason="manual"):
 	except Exception as err:
 		print("[NileGlass] snapshot:", err)
 		return None
+
+
+def _same(a, b):
+	try:
+		with open(a, "rb") as fa, open(b, "rb") as fb:
+			return fa.read() == fb.read()
+	except OSError:
+		return False
+
+
+def _mirror(path):
+	"""also on the hard disk: /etc goes away with a new image (keepsafe.py)"""
+	try:
+		from .keepsafe import mirror
+		mirror(path)
+	except Exception as err:
+		print("[NileGlass] snapshot mirror:", err)
 
 
 def snapshots():
@@ -52,7 +74,7 @@ def snapshots():
 			when = time.strftime("%d/%m %H:%M", time.strptime(parts[0], "%Y%m%d-%H%M%S"))
 		except Exception:
 			when = parts[0]
-		why = {"update": "قبل التحديث", "manual": "يدوي", "doctor": "قبل إصلاح"}.get(parts[2] if len(parts) > 2 else "", parts[2] if len(parts) > 2 else "")
+		why = {"update": "قبل التحديث", "manual": "يدوي", "doctor": "قبل إصلاح", "save": "بعد الحفظ"}.get(parts[2] if len(parts) > 2 else "", parts[2] if len(parts) > 2 else "")
 		out.append((p, "%s   %s   %s" % (when, parts[1] if len(parts) > 1 else "", why)))
 	return out
 

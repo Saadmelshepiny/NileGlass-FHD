@@ -10,10 +10,10 @@
     "sha256": "1887326177baf7c747776dcae701bda4ad86ae900eec319dd9433d859615cf5d"
   },
   "beta": {
-    "version": "4.2.2",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.2.2_all.ipk",
-    "sha256": "ba0c3eab5b1b41cf076e842b335027440167b5203c8a7c7bf3952c791eb1d24f",
-    "notes_ar": "إصلاح: رسم الإشارة ورسم البت ريت ووقت الـ ECM بيتحدّثوا على طول بدل ما يقفوا عند أول عمود، وضبط الطبق بيقول (مفيش إشارة) لما الإشارة تقع",
-    "notes_en": "Fix: the signal, bitrate and ECM graphs keep updating instead of freezing on the first bar; dish screen says when there is no signal"
+    "version": "4.3.0",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.3.0_all.ipk",
+    "sha256": "77829c648e0bc3e377347a2fc2a4cb83fc0fd72ff270fe0ff55a6f5879ff4d1c",
+    "notes_ar": "الإعدادات بقت بتتحفظ على الهارد كمان (مع كل حفظ)، وبعد أي صورة جديدة الإسكين بيسألك ترجّعها؛ أداة جديدة: مين ماسك الموالفات؟ (التسجيلات والبث والبلوجينات اللي حاجزة موالف أو قطبية)",
+    "notes_en": "Settings are also kept on the hard disk (on every save) and offered back after a new image; new tool: who is holding the tuners"
   }
 }
