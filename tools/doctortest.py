@@ -27,8 +27,12 @@ open(D.CONF, "w").write("[style]\nlite = 0\n")
 real = time.strftime
 for i in range(13):
 	D.time.strftime = lambda f, t=None, i=i: ("202611%02d-120000" % (i + 1)) if t is None else real(f, t)
+	open(D.CONF, "w").write("[style]\nlite = 0\n# %d\n" % i)      # a copy only when something changed
 	D.snapshot("update" if i % 2 else "manual")
 D.time.strftime = real
+before = len(D.snapshots())
+D.snapshot("save")
+check("same settings again: no extra copy", len(D.snapshots()) == before and "20261113" in D.snapshots()[0][0])
 snaps = D.snapshots()
 check("only the last 10 kept", len(snaps) == 10, len(snaps))
 check("newest first", "20261113" in snaps[0][0] and "20261104" in snaps[-1][0], [s[0] for s in snaps[:2]])
@@ -53,7 +57,7 @@ sys.modules["Components.NileGlassStyle"] = St; Components.NileGlassStyle = St
 n = len(D.snapshots())
 D.fix("safemode", lambda v: got.update(v))
 check("safe mode = lite + default font", got.get("style") == {"lite": 1, "font": "ubuntu"} and got.get("applied"), got)
-check("a copy is kept before a fix", len(D.snapshots()) == min(10, n + 1) and "doctor" in D.snapshots()[0][0])
+check("a copy of the settings exists before a fix", open(D.snapshots()[0][0]).read() == open(D.CONF).read())
 
 # crash guard: three answers, nothing done on 'leave it'
 src = open(os.path.join(pkg.__path__[0], "crashguard.py"), encoding="utf-8").read()

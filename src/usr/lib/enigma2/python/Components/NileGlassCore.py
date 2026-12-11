@@ -966,7 +966,7 @@ class PosterService:
 	def _needsOriginal(self, title):
 		"""a poster from before 2.8.19 (maybe a translated one, under the channel's title): fetch the real one once"""
 		meta = self.metaMemo.get(title) or self._loadMeta(title)
-		return bool(meta and meta.get("id") and meta.get("source") != "tvmaze" and "file" not in meta and title not in self.upgraded)
+		return bool(meta and meta.get("id") and meta.get("source") not in ("tvmaze", "saadepg") and "file" not in meta and title not in self.upgraded)
 
 	def _backdropPath(self, title):
 		if not self.backdropDir:
@@ -1018,6 +1018,8 @@ class PosterService:
 		return p if p and os.path.isfile(p) else None
 
 	def _local(self, kind, title):
+		if self._saad(title) == "unsure":         # SaadEPG is not sure which film: better no poster than a wrong one
+			return True, None
 		if kind == "thumb":  # small poster for lists: 4x faster to decode
 			p = self._thumbPath(title)
 			if p:
@@ -1062,6 +1064,9 @@ class PosterService:
 			try:
 				if time.time() - self.lastIndex > self.REINDEX_EVERY:
 					self._reindex()
+				hit = self._saad(title)
+				if hit is not None and self._saadStale(title, hit):     # SaadEPG knows better
+					self._forget(title)
 				found, value = self._local(kind, title)
 				if found:
 					self._deliver(kind, title, value)
@@ -1111,7 +1116,58 @@ class PosterService:
 			with self.lock:
 				self.netPending.pop(title, None)
 
+	def _saad(self, title):
+		"""SaadEPG's answer for this title: None (it does not know it), "unsure", or the entry"""
+		try:
+			hit = saadFilms.lookup(title)
+		except Exception:
+			return None
+		if hit is None:
+			return None
+		if hit["conf"] < SaadFilms.MIN_CONF or not hit["tmdb"] or not (hit["film"].get("poster") or self.apiKey):
+			return "unsure"
+		return hit
+
+	def _saadStale(self, title, hit):
+		"""the cached poster/meta of this title is not the film SaadEPG names"""
+		meta = self.metaMemo.get(title) or self._loadMeta(title)
+		if hit == "unsure":
+			return bool(meta and meta.get("poster")) or bool(self._posterPath(title))
+		if meta is None:
+			return False
+		try:
+			return int(meta.get("id") or 0) != int(hit["tmdb"])
+		except (TypeError, ValueError):
+			return True
+
+	def _forget(self, title):
+		"""drop our own cache of a title (the poster stays when it belongs to another folder)"""
+		meta = self._loadMeta(title)
+		paths = [self._metaPath(title), self._thumbPath(title), self._backdropPath(title)]
+		p = self._posterPath(title)
+		self.metaMemo.pop(title, None)
+		if p and self.cacheDir and os.path.dirname(p) == self.cacheDir and not (meta and meta.get("file") and meta["file"].startswith("tmdb_")):
+			paths.append(p)
+			self.index.pop(os.path.basename(p).lower(), None)
+		for x in paths:
+			try:
+				if x and os.path.isfile(x):
+					os.remove(x)
+			except OSError:
+				pass
+
+	def _storeSaad(self, title, hit):
+		meta = saadFilms.meta(hit, withDetails=not self.apiKey)
+		self.stats["saadepg"] = self.stats.get("saadepg", 0) + 1
+		self.upgraded.add(title)
+		return self._store(title, meta)
+
 	def _canDownload(self, title):
+		hit = self._saad(title)
+		if hit == "unsure":
+			return False
+		if hit is not None:
+			return bool(self.enabled and self.cacheDir)
 		if not (self.enabled and self.apiKey and self.cacheDir):
 			return False
 		ts = self.negative.get(title)
@@ -1123,7 +1179,12 @@ class PosterService:
 			title, year = self.netQueue.get()
 			try:
 				meta = self._loadMeta(title)
-				if meta is None:
+				hit = self._saad(title)
+				if hit == "unsure":
+					meta = None
+				elif hit is not None and (meta is None or self._saadStale(title, hit)):
+					meta = self._storeSaad(title, hit)      # by its TMDB number: no search by name
+				elif meta is None:
 					meta = self._search(title, year)
 					if meta is None:
 						self.stats["notfound"] += 1
@@ -1416,7 +1477,7 @@ class PosterService:
 	def _details(self, title, meta):
 		"""Director / writer, country, main cast, runtime (one extra request,
 		only for screens that show them)."""
-		if meta.get("source") == "tvmaze":        # not a TMDB id
+		if meta.get("source") == "tvmaze" or (meta.get("source") == "saadepg" and (not self.apiKey or not meta.get("id"))):
 			return meta
 		try:
 			d = self._tmdb("%s/%d" % (meta.get("type") or "movie", int(meta["id"])), {"language": self.language, "append_to_response": "credits,external_ids"})
@@ -1550,6 +1611,166 @@ class PosterService:
 		self._trimDir(self.cacheDir, self.maxFiles, ".jpg")
 		self._trimDir(self.backdropDir, max(30, self.maxFiles // 3), ".jpg")
 		self._trimDir(self.metaDir, self.maxFiles * 3, ".json")
+
+
+class SaadFilms:
+	"""The films SaadEPG has already identified (SaadEPG 3.1.54+):
+	    <disk>/SaadEPG/now.json    the film running now on the open channel ("event")
+	    <disk>/SaadEPG/films.json  every film of the next 48 hours, per channel (sref)
+	Each film: tmdb, imdb, title_en, original, title_ar, year, poster (w342 url),
+	backdrop (w780 url), rating, cast, director, genres, runtime, confidence (0..1).
+	A film found here is taken by its TMDB number - no search by name, so no
+	mix-up between films with the same name or Arabic names in Latin letters.
+	Below MIN_CONF SaadEPG is not sure: then no poster at all (also not one
+	found by name).  Read in its own thread when the files change; lookup()
+	never blocks and returns None while nothing is known."""
+	DIRS = ("/media/hdd/SaadEPG", "/media/usb/SaadEPG", "/media/mmc/SaadEPG")
+	FILES = ("films.json", "now.json")         # now.json last: it wins
+	MIN_CONF = 0.8
+	CHECK = 60
+	TITLE_KEYS = ("title", "name", "event_name", "event_title", "epg_title", "epg")
+
+	def __init__(self, dirs=None):
+		self.enabled = confBool("posters", "saadepg_films", True)
+		self.dirs = dirs or self.DIRS
+		self.map = {}
+		self.stamp = None
+		self.checked = 0
+		self.busy = False
+		self.lock = threading.Lock()
+
+	@staticmethod
+	def key(title):
+		return PosterService._norm(cleanTitle(title or ""))
+
+	@staticmethod
+	def _num(v):
+		try:
+			return float(v)
+		except (TypeError, ValueError):
+			return None
+
+	@classmethod
+	def films(cls, node, epg=None, depth=0):
+		"""every film dict in a SaadEPG file, with the EPG title of its event: [(film, epgTitle)]"""
+		out = []
+		if depth > 8:
+			return out
+		if isinstance(node, list):
+			for x in node:
+				out += cls.films(x, epg, depth + 1)
+		elif isinstance(node, dict):
+			own = next((node[k] for k in cls.TITLE_KEYS if isinstance(node.get(k), str) and node.get(k)), None)
+			if "tmdb" in node or "confidence" in node:
+				out.append((node, epg))
+			for k, v in node.items():
+				if isinstance(v, (dict, list)):
+					out += cls.films(v, own or epg, depth + 1)
+		return out
+
+	@classmethod
+	def build(cls, datas):
+		"""[parsed file, ...] (now.json last) -> {title key: film}"""
+		new, clash = {}, set()
+		for data in datas:
+			for film, epg in cls.films(data):
+				conf = cls._num(film.get("confidence"))
+				entry = {"tmdb": film.get("tmdb"), "conf": 1.0 if conf is None else conf, "film": film}
+				for t in (epg, film.get("title_ar"), film.get("title_en"), film.get("original")):
+					k = cls.key(t) if isinstance(t, str) else ""
+					if not k or len(k) < 2:
+						continue
+					old = new.get(k)
+					if old and old["tmdb"] and entry["tmdb"] and old["tmdb"] != entry["tmdb"]:
+						if data is datas[-1] and len(datas) > 1:      # now.json: the film really on air
+							new[k] = entry
+							clash.discard(k)
+						else:
+							clash.add(k)
+						continue
+					if not old or entry["conf"] > old["conf"]:
+						new[k] = entry
+		for k in clash:          # one name, two different films: let the normal search decide
+			new.pop(k, None)
+		return new
+
+	def lookup(self, title):
+		"""{"tmdb", "conf", "film"} for an EPG title, or None.  Worker threads."""
+		if not self.enabled:
+			return None
+		if time.time() - self.checked > self.CHECK:
+			self.checked = time.time()
+			self._kick()
+		return self.map.get(self.key(title)) if self.map else None
+
+	def _paths(self):
+		for d in self.dirs:
+			ps = [os.path.join(d, f) for f in self.FILES]
+			if any(os.path.isfile(p) for p in ps):
+				return ps
+		return []
+
+	def _kick(self):
+		paths = self._paths()
+		stamp = tuple((p, os.path.getmtime(p)) for p in paths if os.path.isfile(p))
+		if stamp == self.stamp or self.busy:
+			return
+		with self.lock:
+			if self.busy:
+				return
+			self.busy = True
+		threading.Thread(target=self._run, args=(paths, stamp), name="NileGlass-saadfilms", daemon=True).start()
+
+	def _run(self, paths, stamp):
+		try:
+			datas = []
+			for p in paths:
+				if os.path.isfile(p) and os.path.getsize(p) < 30 * 1024 * 1024:
+					try:
+						with open(p, "r", encoding="utf-8") as f:
+							datas.append(json.load(f))
+					except Exception as err:
+						log("saadepg %s: %s" % (os.path.basename(p), err))
+			self.map = self.build(datas)
+			self.stamp = stamp
+			log("saadepg films: %d titles" % len(self.map))
+		finally:
+			self.busy = False
+
+	def meta(self, entry, withDetails=False):
+		"""our meta dict from a SaadEPG film"""
+		f = entry["film"]
+		tid = f.get("tmdb")
+		try:
+			tid = int(tid)
+		except (TypeError, ValueError):
+			tid = None
+		name = f.get("title_ar") or f.get("title_en") or f.get("original") or ""
+		year = f.get("year")
+		try:
+			year = int(year) if year else None
+		except (TypeError, ValueError):
+			year = None
+		genres = f.get("genres") or []
+		if isinstance(genres, str):
+			genres = [g.strip() for g in re.split(r"[,/|،]", genres) if g.strip()]
+		meta = {"id": tid, "type": "movie", "source": "saadepg", "name": name, "year": year,
+			"rating": round(self._num(f.get("rating")) or 0, 1), "genres": [], "genreNames": [str(g) for g in genres][:4],
+			"overview": (f.get("overview") or "").strip() if isinstance(f.get("overview"), str) else "",
+			"poster": f.get("poster") or "", "backdrop": f.get("backdrop") or "",
+			"realName": f.get("title_en") or f.get("original") or name, "imdb": f.get("imdb") or "",
+			"file": ("tmdb_%d.jpg" % tid) if tid else fileNameFor(name or "film")}
+		if withDetails:
+			cast = []
+			for c in f.get("cast") or []:
+				n = c.get("name") if isinstance(c, dict) else c
+				if isinstance(n, str) and n:
+					cast.append(n)
+			runtime = self._num(f.get("runtime")) or 0
+			meta["details"] = {"director": f.get("director") or "" if isinstance(f.get("director"), str) else "، ".join(f.get("director") or [])[:60],
+				"cast": cast[:4], "country": "", "runtime": int(runtime), "seasons": 0,
+				"people": [(n, "", "") for n in cast[:6]], "original": f.get("original") or ""}
+		return meta
 
 
 class EpgTitleMap:
@@ -2151,5 +2372,6 @@ class Translator:
 
 translator = Translator()
 epgTitles = EpgTitleMap()
+saadFilms = SaadFilms()
 tonight = TonightService()
 weather = WeatherService()
