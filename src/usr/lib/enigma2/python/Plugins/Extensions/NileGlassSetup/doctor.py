@@ -106,6 +106,15 @@ def mb(n):
 	return "%d MB" % (n // 1048576) if n < 10 * 1073741824 else "%.1f GB" % (n / 1073741824.0)
 
 
+def _anyPng(folder):
+	"""stops at the first picture (a picon folder has thousands)"""
+	try:
+		with os.scandir(folder) as it:
+			return any(e.name.lower().endswith(".png") for e in it)
+	except OSError:
+		return False
+
+
 def checks():
 	"""-> [(state, title, detail, fix id or None)]"""
 	out = []
@@ -146,7 +155,7 @@ def checks():
 	except Exception:
 		pass
 	# 4. picons
-	picons = [p for p in ("/usr/share/enigma2/picon", "/media/hdd/picon", "/media/usb/picon", "/picon", "/media/mmc/picon") if os.path.isdir(p) and glob.glob(os.path.join(p, "*.png"))[:1]]
+	picons = [p for p in ("/usr/share/enigma2/picon", "/media/hdd/picon", "/media/usb/picon", "/picon", "/media/mmc/picon") if os.path.isdir(p) and _anyPng(p)]
 	add(OK if picons else WARN, "لوجوهات القنوات", picons[0] if picons else "مفيش فولدر picon - اللوجوهات مش هتظهر", None)
 	# 5. EPG data
 	epg = None
@@ -310,7 +319,18 @@ def afterUpdate(session, delay=60000):
 	if seen == v:
 		return
 
-	def run():
+	def show(bad):
+		try:
+			from Tools import Notifications
+			from Screens.MessageBox import MessageBox
+			Notifications.AddPopup("طبيب السكين لقى %d مشكلة بعد التحديث:\n%s\n\nافتحه من إعدادات السكين ← الأزرق ← طبيب السكين." % (len(bad), "\n".join("- %s: %s" % (b[1], b[2]) for b in bad[:3])),
+				MessageBox.TYPE_WARNING, 20, "NileGlassDoctor")
+		except Exception as err:
+			print("[NileGlass] doctor:", err)
+
+	def work():
+		# the checks read the whole skin.xml and every folder: seconds on the box,
+		# so never on the GUI thread (it froze the GUI ~20 s after each update)
 		try:
 			os.makedirs(os.path.dirname(mark), exist_ok=True)
 			with open(mark, "w") as f:
@@ -323,12 +343,14 @@ def afterUpdate(session, delay=60000):
 			except Exception:
 				pass
 			if bad:
-				from Tools import Notifications
-				from Screens.MessageBox import MessageBox
-				Notifications.AddPopup("طبيب السكين لقى %d مشكلة بعد التحديث:\n%s\n\nافتحه من إعدادات السكين ← الأزرق ← طبيب السكين." % (len(bad), "\n".join("- %s: %s" % (b[1], b[2]) for b in bad[:3])),
-					MessageBox.TYPE_WARNING, 20, "NileGlassDoctor")
+				from twisted.internet import reactor
+				reactor.callFromThread(show, bad)
 		except Exception as err:
 			print("[NileGlass] doctor:", err)
+
+	def run():
+		import threading
+		threading.Thread(target=work, name="NileGlass-doctor", daemon=True).start()
 	t = eTimer()
 	t.callback.append(run)
 	t.start(delay, True)

@@ -10,10 +10,10 @@
     "sha256": "1887326177baf7c747776dcae701bda4ad86ae900eec319dd9433d859615cf5d"
   },
   "beta": {
-    "version": "4.4.0",
-    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.4.0_all.ipk",
-    "sha256": "3cf496abebe45b2ef5bbf8c649d55556f77448b0bd172ec4de52b88b42254723",
-    "notes_ar": "البوسترات من SaadEPG مباشرة: الأفلام اللي SaadEPG عارفها (films.json و now.json) بتتجاب برقم TMDB بدل البحث بالاسم، فمفيش خلط بين الأفلام اللي ليها نفس الاسم؛ ولو SaadEPG مش متأكد (أقل من 0.8) مفيش بوستر خالص؛ وبتشتغل حتى من غير مفتاح TMDB",
-    "notes_en": "Posters straight from SaadEPG: films it identified (films.json / now.json) are fetched by TMDB id instead of a name search; no poster when its confidence is under 0.8; works without a TMDB key"
+    "version": "4.4.1",
+    "ipk": "https://raw.githubusercontent.com/Saadmelshepiny/NileGlass-FHD/main/releases/enigma2-plugin-skins-nileglass-fhd_4.4.1_all.ipk",
+    "sha256": "3d929a4c8cd17243c221f6beac1139e46c5727b5a87d24affacb6728861eed47",
+    "notes_ar": "إصلاح التعليق بعد التحديث: فحص ملفات السكين (حوالي 20 ثانية) بقى في الخلفية بدل الواجهة، وفحص فولدرات البيكون بيقف عند أول صورة. + بوسترات SaadEPG برقم TMDB (من 4.4.0)",
+    "notes_en": "Fix: the after-update skin file check (~20 s) runs in the background, picon check stops at the first picture. + SaadEPG posters by TMDB id (4.4.0)"
   }
 }
